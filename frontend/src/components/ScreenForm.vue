@@ -4,21 +4,18 @@ import { computed, ref, watch } from "vue";
 import { parseCandidate, readCandidateFile } from "../utils/candidate";
 
 const props = defineProps<{
-  candidateJson: string;
+  candidate: string;
   loading: boolean;
 }>();
 
-const emit = defineEmits<{
-  "update:candidate-json": [value: string];
-  submit: [candidate: unknown];
-  error: [message: string];
-  "clear-error": [];
-}>();
+const emit = defineEmits(["update", "submit"]);
+
+const toast = useToast();
 
 const file = ref<File | null>(null);
 
 const jsonStatus = computed(() => {
-  const text = props.candidateJson.trim();
+  const text = props.candidate.trim();
   if (!text) {
     return { state: "secondary", label: "JSON не загружен" };
   }
@@ -36,52 +33,53 @@ watch(file, async (selected) => {
   }
   try {
     const text = await readCandidateFile(selected);
-    emit("update:candidate-json", text);
-    emit("clear-error");
+    emit("update", text);
   } catch (error) {
-    emit("error", (error as Error).message);
+    onFormError((error as Error).message);
   }
 });
 
-function updateJson(value: string | number): void {
-  emit("update:candidate-json", String(value));
-  emit("clear-error");
-}
-
 function submit() {
   try {
-    const candidate = parseCandidate(props.candidateJson);
-    emit("clear-error");
+    const candidate = parseCandidate(props.candidate);
     emit("submit", candidate);
   } catch (error) {
-    emit("error", (error as Error).message);
+    onFormError((error as Error).message);
   }
+}
+
+function onFormError(message: string): void {
+  toast.add({
+    title: "Ошибка",
+    description: message,
+    color: "error",
+  });
 }
 </script>
 
 <template>
-  <UForm :state="{ candidateJson }" @submit="submit">
-    <div class="grid gap-4">
+  <UForm :state="{ candidate }" @submit="submit">
+    <div class="grid gap-3">
       <UFileUpload
+        v-if="!candidate"
         v-model="file"
         accept=".json,application/json"
-        class="w-full"
         label="Выберите/перенесите JSON-файл"
         description="Поддерживаются UTF-8, UTF-16 и Windows-1251"
-        :disabled="loading"
+        reset
+        required
       />
 
-      <UFormField label="Или вставьте JSON анкеты">
-        <UTextarea
-          :model-value="candidateJson"
-          :rows="8"
-          :leading="loading"
-          variant="subtle"
-          class="w-full font-mono text-xs"
-          placeholder='{"positionName": "...", "experience": []}'
-          @update:model-value="updateJson"
-        />
-      </UFormField>
+      <UTextarea
+        v-if="candidate"
+        :value="candidate"
+        :rows="16"
+        :leading="loading"
+        variant="outline"
+        class="relative flex flex-col font-mono text-xs pb-4"
+        disabled
+        placeholder='{"positionName": "...", "experience": []}'
+      />
 
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2">
@@ -93,13 +91,14 @@ function submit() {
           </span>
         </div>
         <UButton
-          :disabled="loading || !candidateJson.trim()"
+          v-if="candidate"
+          :disabled="loading || !candidate.trim()"
           :loading="loading"
           type="submit"
         >
           {{
             loading
-              ? "Анализируем анкету… Это может занять несколько минут."
+              ? "Анализируем анкету…"
               : "Проверить анкету"
           }}
         </UButton>

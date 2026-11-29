@@ -7,9 +7,9 @@ from typing import Any
 
 from app.agents.contradiction_agent import analyze_contradictions
 from app.agents.fit_agent import default_fit, evaluate_fit
-from app.tools.checks import run_rule_checks, sort_findings
 from app.models.llm import LLMError, get_model
 from app.schema.schemas import CandidateProfile
+from app.tools.checks import run_rule_checks, sort_findings
 from app.tools.utils import (
     age_on,
     career_span_years,
