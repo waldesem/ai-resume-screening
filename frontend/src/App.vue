@@ -4,6 +4,7 @@ import { useAsyncState } from "@vueuse/core";
 
 import { checkHealth, screenCandidate } from "./api";
 
+import { TimelineItem } from "@nuxt/ui";
 import type { ScreeningReport } from "./types";
 
 import ReportView from "./components/ReportView.vue";
@@ -11,6 +12,7 @@ import ScreenForm from "./components/ScreenForm.vue";
 
 const toast = useToast();
 
+const active = ref<string>("");
 const candidate = ref("");
 const loading = ref(false);
 const report = ref<ScreeningReport | null>(null);
@@ -20,8 +22,10 @@ const { state, executeImmediate } = useAsyncState(checkHealth(), false);
 
 async function onSubmit(anketa: unknown): Promise<void> {
   loading.value = true;
+  active.value = "analyze";
   try {
     report.value = await screenCandidate(anketa);
+    active.value = "report";
     toast.add({
       title: "Успех",
       description: "Анкета обработана",
@@ -35,11 +39,32 @@ async function onSubmit(anketa: unknown): Promise<void> {
       description: err instanceof Error ? err.message : String(err),
       color: "error",
     });
+    active.value = "";
   } finally {
     loading.value = false;
   }
 }
 
+const items: TimelineItem[] = [
+  {
+    title: "Загрузка файла",
+    description: "Загрузите или перетащить файл с расширением .json.",
+    icon: "i-lucide-download",
+    value: "upload",
+  },
+  {
+    title: "Анализ анкеты...",
+    description: "Обработка данных на сервере...",
+    icon: "i-lucide-brain-circuit",
+    value: "analyze",
+  },
+  {
+    title: "Отчет о проверке",
+    description: "Результат проверки в виде отчета.",
+    icon: "i-lucide-chart-gantt",
+    value: "report",
+  },
+];
 </script>
 
 <template>
@@ -60,33 +85,51 @@ async function onSubmit(anketa: unknown): Promise<void> {
         />
       </header>
       <UMain>
-        <UCard
-          title="Проверка анкеты"
-          description="Загрузите JSON-файл анкеты или вставьте JSON текстом"
-          class="no-print"
-        >
-          <ScreenForm
-            :candidate="candidate"
-            :loading="loading"
-            @update="candidate = $event"
-            @submit="onSubmit"
-          />
-        </UCard>
+        <div class="grid gap-3">
+          <UCard
+            title="Проверка анкеты"
+            description="Загрузите JSON-файл анкеты или вставьте JSON текстом"
+            class="no-print"
+            :ui="{ header: 'border-none pb-1' }"
+          >
+            <ScreenForm
+              :candidate="candidate"
+              :loading="loading"
+              @update="
+                candidate = $event;
+                active = 'upload';
+              "
+              @reset="
+                candidate = '';
+                active = '';
+                report = null;
+              "
+              @submit="onSubmit"
+            />
+          </UCard>
 
-        <UCard v-if="!report && !loading" class="my-4 text-center">
-          <UIcon name="i-lucide-file-search" class="mx-auto text-secondary" />
-          <p class="mt-2 font-semibold">Отчёт появится здесь</p>
-          <p class="text-sm text-secondary">
-            Загрузите JSON-анкету и нажмите «Проверить анкету».
-          </p>
-        </UCard>
+          <UCard>
+            <UTimeline
+              v-model="active"
+              :items="items"
+              orientation="horizontal"
+              :ui="{
+                item: 'items-center text-center',
+                container: 'relative w-full justify-center',
+                separator: 'absolute start-1/2 top-1/2 w-full flex-none',
+                indicator: 'relative z-10',
+                wrapper: 'pe-0',
+              }"
+            />
+          </UCard>
 
-        <div ref="reportAnchor" class="mt-4">
-          <ReportView v-if="report" :report="report" />
+          <div ref="reportAnchor">
+            <ReportView v-if="report" :report="report" />
+          </div>
         </div>
       </UMain>
 
-      <UFooter class="text-sm text-secondary my-2 no-print">
+      <UFooter class="text-sm text-secondary my-4 no-print">
         <template #left>
           <span>AI Resume Screening</span>
         </template>

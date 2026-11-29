@@ -57,11 +57,11 @@ const dataCard: CardFields<CandidateFacts>[] = [
     <template #header>
       <div class="flex justify-between">
         <div>
-          <div class="text-primary font-semibold">ОТЧЕТ О ПРОВЕРКЕ</div>
-          <div class="text-xl font-semibold">
+          <div class="text-primary font-semibold mb-1">ОТЧЕТ О ПРОВЕРКЕ</div>
+          <div class="text-xl font-semibold my-1">
             {{ candidate.full_name || "Кандидат без имени" }}
           </div>
-          <div class="text-secondary">
+          <div class="text-secondary text-sm mt-1">
             {{ candidate.position_name || "Должность не указана" }}
             <span v-if="candidate.department">
               · {{ candidate.department }}</span
@@ -135,7 +135,8 @@ const dataCard: CardFields<CandidateFacts>[] = [
             />
             <pre
               class="max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-elevated p-3 pt-10 text-xs"
-            >{{ prettyJson }}</pre>
+              >{{ prettyJson }}</pre
+            >
           </div>
         </template>
       </UCollapsible>
