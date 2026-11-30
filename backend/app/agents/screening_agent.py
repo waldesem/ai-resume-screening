@@ -6,8 +6,8 @@ from datetime import date, datetime
 from typing import Any
 
 from app.agents.contradiction_agent import analyze_contradictions
-from app.agents.fit_agent import default_fit, evaluate_fit
-from app.models.llm import LLMError, get_model
+from app.agents.fitting_agent import default_fit, evaluate_fit
+from app.model.client import LLMError, get_model
 from app.schema.schemas import CandidateProfile
 from app.tools.checks import run_rule_checks, sort_findings
 from app.tools.utils import (
@@ -80,7 +80,7 @@ def _candidate_facts(candidate: CandidateProfile, today: date) -> dict[str, Any]
     }
 
 
-def screen_candidate(candidate: CandidateProfile) -> dict[str, Any]:
+async def screen_candidate(candidate: CandidateProfile) -> dict[str, Any]:
     """Полный цикл проверки анкеты и формирования отчёта."""
     today = date.today()
     errors: list[dict[str, str]] = []
@@ -89,7 +89,7 @@ def screen_candidate(candidate: CandidateProfile) -> dict[str, Any]:
 
     llm_result: dict[str, Any] = {"items": [], "summary": ""}
     try:
-        llm_result = analyze_contradictions(candidate, rule_items, today)
+        llm_result = await analyze_contradictions(candidate, rule_items, today)
     except LLMError as exc:
         errors.append({"stage": "contradictions", "message": str(exc)})
 
@@ -97,7 +97,7 @@ def screen_candidate(candidate: CandidateProfile) -> dict[str, Any]:
     counts = _severity_counts(all_items)
 
     try:
-        fit = evaluate_fit(candidate, today)
+        fit = await evaluate_fit(candidate, today)
     except LLMError as exc:
         errors.append({"stage": "fit", "message": str(exc)})
         fit = default_fit()

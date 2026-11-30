@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-import json
 from datetime import date
 from typing import Any
 
-from app.models.llm import chat_json
-from app.models.prompts import CONTRADICTION_ANALYSIS
+import orjson
+
+from app.model.client import chat_json
+from app.model.prompts import CONTRADICTION_ANALYSIS
 from app.schema.schemas import CandidateProfile
 from app.tools.utils import candidate_json, describe_candidate
 
@@ -45,7 +46,7 @@ def _normalize_item(raw: Any, index: int) -> dict[str, Any] | None:
     }
 
 
-def analyze_contradictions(
+async def analyze_contradictions(
     candidate: CandidateProfile,
     rule_findings: list[dict[str, Any]] | None = None,
     today: date | None = None,
@@ -55,14 +56,14 @@ def analyze_contradictions(
     findings = rule_findings or []
 
     prompt = CONTRADICTION_ANALYSIS.format(
-        rule_findings=json.dumps(findings, ensure_ascii=False, indent=2)
+        rule_findings=orjson.dumps(findings, ensure_ascii=False, indent=2)
         if findings
         else "[]",
         candidate_summary=describe_candidate(candidate, today),
         candidate_json=candidate_json(candidate),
     )
 
-    data = chat_json(prompt)
+    data = await chat_json(prompt)
 
     items: list[dict[str, Any]] = []
     raw_items = data.get("contradictions") or []

@@ -5,8 +5,8 @@ from __future__ import annotations
 from datetime import date
 from typing import Any
 
-from app.models.llm import chat_json
-from app.models.prompts import FIT_EVALUATION
+from app.model.client import chat_json
+from app.model.prompts import FIT_EVALUATION
 from app.schema.schemas import CandidateProfile
 from app.tools.utils import career_span_years, describe_candidate
 
@@ -61,7 +61,7 @@ def _as_years(value: Any) -> float | None:
         return None
 
 
-def evaluate_fit(
+async def evaluate_fit(
     candidate: CandidateProfile,
     today: date | None = None,
 ) -> dict[str, Any]:
@@ -72,7 +72,7 @@ def evaluate_fit(
         candidate_summary=describe_candidate(candidate, today),
     )
 
-    data = chat_json(prompt)
+    data = await chat_json(prompt)
 
     verdict = str(data.get("verdict") or "").strip().lower()
     if verdict not in _ALLOWED_VERDICTS:

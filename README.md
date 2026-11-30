@@ -228,7 +228,7 @@ curl http://localhost:8000/health
 
 | Переменная        | Назначение                                                     | По умолчанию                                  |
 | ----------------- | -------------------------------------------------------------- | --------------------------------------------- |
-| `OLLAMA_MODEL`    | модель Ollama                                                  | `llama3.2`                                    |
+| `LLM`             | модель Ollama                                                  | `Qwen3-8B-GGUF:Q4_K_M.2`                      |
 | `CORS_ORIGINS`    | дополнительные origin для браузера (через запятую)             | `http://localhost:5173,http://127.0.0.1:5173` |
 | `ENABLE_API_DOCS` | включает `/docs` и `/redoc` (загружают Swagger UI/ReDoc с CDN) | `0`                                           |
 
@@ -288,6 +288,7 @@ frontend/
 examples/
 └── candidate.json                  # анкета
 ```
+
 ## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.

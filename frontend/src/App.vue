@@ -108,7 +108,7 @@ const items: TimelineItem[] = [
             />
           </UCard>
 
-          <UCard>
+          <UCard class="no-print">
             <UTimeline
               v-model="active"
               :items="items"

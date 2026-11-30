@@ -4,7 +4,6 @@
 
 from __future__ import annotations
 
-import json
 from datetime import date, datetime
 from typing import Any
 
@@ -218,14 +217,16 @@ def current_job_years(
 ) -> float:
     """Суммарная длительность текущих мест работы."""
     total_months = sum(
-        item["months"] for item in experience_periods(experience, today) if item["current"]
+        item["months"]
+        for item in experience_periods(experience, today)
+        if item["current"]
     )
     return round(total_months / 12, 1)
 
 
 def candidate_json(candidate: CandidateProfile) -> str:
     """Исходная анкета в JSON (camelCase) для передачи в промпт."""
-    return json.dumps(candidate.model_dump(by_alias=True), ensure_ascii=False, indent=2)
+    return candidate.model_dump_json(by_alias=True)
 
 
 def describe_candidate(candidate: CandidateProfile, today: date | None = None) -> str:

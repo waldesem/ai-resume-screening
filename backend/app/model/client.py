@@ -1,22 +1,22 @@
 """Обёртка над локальной LLM через Ollama.
 
-Модель задаётся переменной окружения ``OLLAMA_MODEL``. 
+Модель задаётся переменной окружения ``LLM``.
 Ответ запрашивается в режиме ``format="json"`` и дополнительно
 разбирается устойчивым парсером на случай markdown-обёрток.
 """
 
 from __future__ import annotations
 
-import json
 import logging
 import os
 import re
 
-import ollama
+import orjson
+from ollama import AsyncClient
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_MODEL = "hf.co/Qwen/Qwen3-8B-GGUF:Q4_K_M"
+DEFAULT_MODEL = "hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M"
 
 SYSTEM_PROMPT = (
     "Ты — аккуратный аналитик HR-данных. Отвечай строго валидным JSON без "
@@ -31,7 +31,7 @@ class LLMError(RuntimeError):
 
 def get_model() -> str:
     """Возвращает имя используемой модели Ollama."""
-    return os.getenv("OLLAMA_MODEL", DEFAULT_MODEL)
+    return os.getenv("MODEL", DEFAULT_MODEL)
 
 
 def safe_json_parse(raw_text: str) -> dict:
@@ -39,25 +39,25 @@ def safe_json_parse(raw_text: str) -> dict:
     cleaned = re.sub(r"```(?:json)?", "", raw_text or "").strip()
 
     try:
-        data = json.loads(cleaned)
+        data = orjson.loads(cleaned)
         if isinstance(data, dict):
             return data
-    except json.JSONDecodeError:
+    except orjson.JSONDecodeError:
         pass
 
     match = re.search(r"\{.*\}", cleaned, re.DOTALL)
     if match:
         try:
-            data = json.loads(match.group(0))
+            data = orjson.loads(match.group(0))
             if isinstance(data, dict):
                 return data
-        except json.JSONDecodeError:
+        except orjson.JSONDecodeError:
             pass
 
     raise LLMError("Модель вернула ответ, который не удалось разобрать как JSON")
 
 
-def chat_json(prompt: str, *, temperature: float = 0.0) -> dict:
+async def chat_json(prompt: str, *, temperature: float = 0.0) -> dict:
     """Отправляет промпт в Ollama и возвращает разобранный JSON-ответ."""
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
@@ -65,12 +65,13 @@ def chat_json(prompt: str, *, temperature: float = 0.0) -> dict:
     ]
 
     try:
-        response = ollama.chat(
-            model=get_model(),
-            messages=messages,
-            format="json",
-            options={"temperature": temperature},
-        )
+        with AsyncClient() as client:
+            response = await client.chat(
+                model=get_model(),
+                messages=messages,
+                format="json",
+                options={"temperature": temperature},
+            )
     except Exception as exc:
         raise LLMError(f"Не удалось вызвать модель Ollama: {exc}") from exc
 

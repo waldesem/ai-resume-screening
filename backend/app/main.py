@@ -3,10 +3,6 @@
 Endpoint:
   POST /screening/ — принимает анкету кандидата в формате JSON и возвращает
                     отчёт о внутренних противоречиях и соответствии должности.
-
-Если рядом с backend собран Vue-фронтенд (``frontend/dist``), FastAPI
-раздаёт его как статику на ``/``. В режиме разработки интерфейс запускается
-отдельным Vite-сервером, а запросы к API проксируются на этот backend.
 """
 
 import logging
@@ -39,7 +35,7 @@ app = FastAPI(
         "Проверка анкеты кандидата: внутренние противоречия и соответствие "
         "опыта целевой должности."
     ),
-    version="2.0.0",
+    version="0.1.0",
     docs_url="/docs" if _docs_enabled else None,
     redoc_url="/redoc" if _docs_enabled else None,
 )
@@ -61,13 +57,13 @@ app.add_middleware(
 
 
 @app.get("/health")
-def health() -> dict[str, str]:
+async def health() -> dict[str, str]:
     """Проверка доступности backend."""
     return {"status": "ok"}
 
 
 @app.post("/screening/")
-def screen(payload: ScreeningRequest) -> JSONResponse:
+async def screen(payload: ScreeningRequest) -> JSONResponse:
     """Проверяет анкету кандидата и возвращает структурированный отчёт.
 
     Тело запроса::
@@ -83,7 +79,7 @@ def screen(payload: ScreeningRequest) -> JSONResponse:
         payload.candidate.full_name or "без имени",
         payload.candidate.position_name or "не указана",
     )
-    report = screen_candidate(payload.candidate)
+    report = await screen_candidate(payload.candidate)
     return JSONResponse(content=report)
 
 
