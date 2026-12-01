@@ -2,17 +2,14 @@
 import { computed } from "vue";
 import { useDateFormat } from "@vueuse/core";
 
-import type { CandidateFacts, ScreeningReport } from "../types";
 import { downloadJson } from "../utils/download";
 import { formatYears, verdictClass } from "../utils/format";
 
 import ContradictPanel from "./ContradictPanel.vue";
 import FitPanel from "./FitPanel.vue";
 
-interface CardFields<T> {
-  title: string;
-  description: (row: T) => string;
-}
+import type { CandidateFacts, ScreeningReport, CardFields } from "../types";
+import ResultPanel from "./ResultPanel.vue";
 
 const props = defineProps<{ report: ScreeningReport }>();
 
@@ -25,7 +22,6 @@ const generatedAt = useDateFormat(
   "YYYY-MM-DD (ddd)",
   { locales: "ru-RU" },
 );
-const prettyJson = computed(() => JSON.stringify(props.report, null, 2));
 
 function saveJson(): void {
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
@@ -77,7 +73,7 @@ const dataCard: CardFields<CandidateFacts>[] = [
     </template>
 
     <div class="grid gap-3">
-      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="grid grid-cols-4 gap-3">
         <UCard
           v-for="(data, idx) in dataCard"
           :key="`${idx}-${data.title}`"
@@ -91,55 +87,21 @@ const dataCard: CardFields<CandidateFacts>[] = [
 
       <FitPanel :fit="fit" />
 
-      <div class="inline-block font-semibold text-lg pt-2">
-        <span class="bg-elevated px-2 rounded-lg">3</span>
-        Рекомендация
-      </div>
-      <UAlert
-        icon="i-lucide-lightbulb"
+      <ResultPanel
         :color="verdictClass(fit.verdict)"
         :title="report.recommendation || '—'"
+        :errors="errors"
       />
 
-      <UAlert
-        v-if="errors.length"
-        title="Часть LLM-анализа не выполнена:"
-        color="error"
-      >
-        <template #description>
-          <ul>
-            <li v-for="(error, index) in errors" :key="index">
-              <code>{{ error.stage || "unknown" }}</code
-              >: {{ error.message }}
-            </li>
-          </ul>
-        </template>
-      </UAlert>
-
-      <UCollapsible class="w-full no-print">
-        <UButton
-          label="Полный отчёт (JSON)"
-          color="secondary"
-          variant="subtle"
-          trailing-icon="i-lucide-chevron-down"
-          block
-        />
-        <template #content>
-          <div class="relative pt-3">
-            <UButton
-              class="absolute right-0 top-3 z-10"
-              icon="i-lucide-download"
-              size="sm"
-              aria-label="Скачать отчёт в JSON"
-              @click="saveJson"
-            />
-            <pre
-              class="max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-elevated p-3 pt-10 text-xs"
-              >{{ prettyJson }}</pre
-            >
-          </div>
-        </template>
-      </UCollapsible>
+      <UButton
+        v-if="report"
+        class="no-print"
+        color="secondary"
+        icon="i-lucide-download"
+        label="Скачать отчёт в JSON"
+        block
+        @click="saveJson"
+      />
     </div>
   </UCard>
 </template>

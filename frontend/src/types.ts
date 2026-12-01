@@ -1,3 +1,8 @@
+export interface CardFields<T> {
+  title: string;
+  description: (row: T) => string;
+}
+
 export type Severity = "high" | "medium" | "low";
 
 export type Verdict =

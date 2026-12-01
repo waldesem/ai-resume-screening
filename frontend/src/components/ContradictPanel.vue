@@ -4,6 +4,8 @@ import { computed } from "vue";
 import type { Contradictions } from "../types";
 import { severityClass, severityLabel } from "../utils/format";
 
+import ReportNumber from "./ReportNumber.vue";
+
 const props = defineProps<{ contradictions: Contradictions }>();
 
 const counts = computed(
@@ -31,12 +33,9 @@ function sourceLabel(source?: string): string {
 
 <template>
   <div class="grid gap-3 pt-2">
-    <div class="inline-block font-semibold text-lg">
-      <span class="bg-elevated px-2 rounded-lg">1</span>
-      Внутренние противоречия
-    </div>
+    <ReportNumber num="1" label="Внутренние противоречия" />
 
-    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+    <div class="grid grid-cols-3 gap-3">
       <UAlert
         v-for="card in severityCards"
         :key="card.label"
@@ -86,10 +85,7 @@ function sourceLabel(source?: string): string {
         <div v-if="item.description">
           {{ item.description }}
         </div>
-        <div
-          v-if="item.fields?.length"
-          class="mt-2 text-xs text-secondary"
-        >
+        <div v-if="item.fields?.length" class="mt-2 text-xs text-secondary">
           Поля: {{ item.fields.join(", ") }}
         </div>
       </UCard>
