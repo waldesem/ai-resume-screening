@@ -19,7 +19,7 @@
 
 ## 🏗️ Архитектура
 
-```
+```bash
 Vue 3 + Vite UI (:5173 в dev, :8000 после сборки)
         │  POST JSON { candidate }
         ▼
@@ -248,7 +248,7 @@ curl http://localhost:8000/health
 
 ## 📁 Структура проекта
 
-```
+```bash
 backend/
 └── app/
     ├── agents/
