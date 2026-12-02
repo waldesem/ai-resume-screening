@@ -1,31 +1,24 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, defineAsyncComponent } from "vue";
 import { useDateFormat } from "@vueuse/core";
+import { downloadJson, verdictClass } from "@/utils";
+import type { CandidateFacts, ScreeningReport, CardFields } from "@/types";
 
-import { downloadJson } from "../utils/download";
-import { formatYears, verdictClass } from "../utils/format";
+const ContradictPanel = defineAsyncComponent(() => import("./ContraPanel.vue"));
+const FitPanel = defineAsyncComponent(() => import("./FitPanel.vue"));
+const ResultPanel = defineAsyncComponent(() => import("./ResultPanel.vue"));
 
-import ContradictPanel from "./ContradictPanel.vue";
-import FitPanel from "./FitPanel.vue";
+const { report } = defineProps<{ report: ScreeningReport }>();
 
-import type { CandidateFacts, ScreeningReport, CardFields } from "../types";
-import ResultPanel from "./ResultPanel.vue";
-
-const props = defineProps<{ report: ScreeningReport }>();
-
-const candidate = computed(() => props.report.candidate ?? {});
-const contradictions = computed(() => props.report.contradictions ?? {});
-const fit = computed(() => props.report.fit ?? {});
-const errors = computed(() => props.report.analysis_errors ?? []);
-const generatedAt = useDateFormat(
-  computed(() => props.report.generated_at),
-  "YYYY-MM-DD (ddd)",
-  { locales: "ru-RU" },
-);
+const candidate = computed(() => report.candidate ?? {});
+const contradictions = computed(() => report.contradictions ?? {});
+const fit = computed(() => report.fit ?? {});
+const errors = computed(() => report.analysis_errors ?? []);
+const generatedAt = useDateFormat(report.generated_at, "YYYY-MM-DD (ddd)");
 
 function saveJson(): void {
-  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
-  downloadJson(props.report, `candidate_report_${stamp}.json`);
+  const stamp = useDateFormat(new Date(), "YYYY-MM-DD (ddd)");
+  downloadJson(report, `report_${stamp.value}.json`);
 }
 
 const dataCard: CardFields<CandidateFacts>[] = [
@@ -35,7 +28,7 @@ const dataCard: CardFields<CandidateFacts>[] = [
   },
   {
     title: "Стаж по датам",
-    description: (row) => formatYears(row.career_span_years),
+    description: (row) => row.career_span_years?.toString() ?? "0",
   },
   {
     title: "Образование",
@@ -60,14 +53,14 @@ const dataCard: CardFields<CandidateFacts>[] = [
           <div class="text-secondary text-sm mt-1">
             {{ candidate.position_name || "Должность не указана" }}
             <span v-if="candidate.department">
-              · {{ candidate.department }}</span
-            >
+              · {{ candidate.department }}
+            </span>
           </div>
         </div>
 
-        <div class="text-sm text-secondary">
-          <div v-if="report.model">Модель: {{ report.model }}</div>
-          <div v-if="generatedAt">Сформирован: {{ generatedAt }}</div>
+        <div v-if="report" class="text-sm text-secondary">
+          <div>Модель: {{ report.model }}</div>
+          <div>Сформирован: {{ generatedAt }}</div>
         </div>
       </div>
     </template>

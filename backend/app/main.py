@@ -9,7 +9,8 @@ import logging
 import os
 from pathlib import Path
 
-from fastapi import FastAPI
+import ollama
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -36,8 +37,9 @@ app = FastAPI(
         "опыта целевой должности."
     ),
     version="0.1.0",
-    docs_url="/docs" if _docs_enabled else None,
-    redoc_url="/redoc" if _docs_enabled else None,
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None,
 )
 
 _DEFAULT_CORS_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173"
@@ -59,21 +61,14 @@ app.add_middleware(
 @app.get("/health")
 async def health() -> dict[str, str]:
     """Проверка доступности backend."""
-    return {"status": "ok"}
+    if ollama.ps() or ollama.list():
+        return {"status": "ok"}
+    raise HTTPException(status_code=404, detail="Model not found")
 
 
 @app.post("/screening/")
 async def screen(payload: ScreeningRequest) -> JSONResponse:
-    """Проверяет анкету кандидата и возвращает структурированный отчёт.
-
-    Тело запроса::
-
-        {
-          "candidate": { ... анкета по схеме ... }
-        }
-
-    Соответствие должности оценивается по ``positionName`` и ``department``.
-    """
+    """Проверяет анкету кандидата и возвращает структурированный отчёт."""
     logger.info(
         "Получена анкета: %s (должность: %s)",
         payload.candidate.full_name or "без имени",
@@ -93,12 +88,11 @@ if _FRONTEND_DIST.is_dir():
     )
 else:
 
-    @app.get("/", include_in_schema=False)
+    @app.get("/")
     def frontend_not_built() -> dict[str, str]:
         """Подсказка, если собранный фронтенд ещё отсутствует."""
         return {
             "message": (
-                "Frontend не собран. Выполните `bun run build` в каталоге "
-                "frontend или запустите Vite dev-сервер."
+                "Frontend не собран. Выполните `bun run build` в каталоге frontend."
             )
         }

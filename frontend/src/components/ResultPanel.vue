@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import ReportNumber from "./ReportNumber.vue";
-
 import type { AnalysisError } from "../types";
+import ReportNumber from "./ReportNum.vue";
 
 const { color, title, errors } = defineProps({
   color: {

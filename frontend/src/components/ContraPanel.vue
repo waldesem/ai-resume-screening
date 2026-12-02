@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import { computed } from "vue";
-
-import type { Contradictions } from "../types";
-import { severityClass, severityLabel } from "../utils/format";
-
-import ReportNumber from "./ReportNumber.vue";
+import { severityClass, severityLabel } from "@/utils";
+import type { Contradictions } from "@/types";
+import ReportNumber from "./ReportNum.vue";
 
 const props = defineProps<{ contradictions: Contradictions }>();
 
@@ -25,10 +23,6 @@ const severityCards = computed(() => [
   { label: "Средние", value: counts.value.medium ?? 0, color: "warning" },
   { label: "Незначительные", value: counts.value.low ?? 0, color: "secondary" },
 ]);
-
-function sourceLabel(source?: string): string {
-  return source === "llm" ? "LLM" : "правило";
-}
 </script>
 
 <template>
@@ -77,7 +71,7 @@ function sourceLabel(source?: string): string {
               color="secondary"
               variant="soft"
               class="uppercase"
-              :label="sourceLabel(item.source)"
+              :label="item.source === 'llm' ? 'LLM' : 'правило'"
             />
           </div>
         </template>

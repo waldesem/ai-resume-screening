@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { ref, watch } from "vue";
+import { ref, watchEffect } from "vue";
+import { parseCandidate, readCandidateFile } from "@/utils";
 
-import { parseCandidate, readCandidateFile } from "../utils/candidate";
-
-const props = defineProps<{
+const { candidate, loading } = defineProps<{
   candidate: string;
   loading: boolean;
 }>();
@@ -14,22 +13,21 @@ const toast = useToast();
 
 const file = ref<File | null>(null);
 
-watch(file, async (selected) => {
-  if (!selected) {
-    return;
-  }
-  try {
-    const text = await readCandidateFile(selected);
-    emit("update", text);
-  } catch (error) {
-    onFormError((error as Error).message);
+watchEffect(async () => {
+  if (file.value) {
+    try {
+      const text = await readCandidateFile(file.value);
+      emit("update", text);
+    } catch (error) {
+      onFormError((error as Error).message);
+    }
   }
 });
 
 function submit() {
   try {
-    const candidate = parseCandidate(props.candidate);
-    emit("submit", candidate);
+    const parsed = parseCandidate(candidate);
+    emit("submit", parsed);
   } catch (error) {
     onFormError((error as Error).message);
   }

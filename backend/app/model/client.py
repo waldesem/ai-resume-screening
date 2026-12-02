@@ -12,7 +12,7 @@ import os
 import re
 
 import orjson
-from ollama import AsyncClient
+import ollama
 
 logger = logging.getLogger(__name__)
 
@@ -65,7 +65,7 @@ async def chat_json(prompt: str, *, temperature: float = 0.0) -> dict:
     ]
 
     try:
-        with AsyncClient() as client:
+        with ollama.AsyncClient() as client:
             response = await client.chat(
                 model=get_model(),
                 messages=messages,

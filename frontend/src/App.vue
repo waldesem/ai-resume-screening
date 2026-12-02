@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, ref } from "vue";
+import { defineAsyncComponent, nextTick, ref } from "vue";
 import { useAsyncState } from "@vueuse/core";
 
 import { checkHealth, screenCandidate } from "./api";
@@ -7,8 +7,12 @@ import { checkHealth, screenCandidate } from "./api";
 import { TimelineItem } from "@nuxt/ui";
 import type { ScreeningReport } from "./types";
 
-import ReportView from "./components/ReportView.vue";
-import ScreenForm from "./components/ScreenForm.vue";
+const ReportView = defineAsyncComponent(
+  () => import("./components/ReportView.vue"),
+);
+const ScreenForm = defineAsyncComponent(
+  () => import("./components/ScreenForm.vue"),
+);
 
 const toast = useToast();
 

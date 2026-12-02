@@ -9,6 +9,9 @@
       "DOM.Iterable"
     ],
     "paths": {
+      "@/*": [
+        "./src/*"
+      ],
       "#build/ui": [
         "./node_modules/.nuxt-ui/ui"
       ]
@@ -26,7 +29,8 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "types": [
-      "vite/client"
+      "node",
+      "vite/client",
     ]
   },
   "include": [

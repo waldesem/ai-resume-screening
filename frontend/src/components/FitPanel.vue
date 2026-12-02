@@ -1,16 +1,9 @@
 <script setup lang="ts">
 import { computed } from "vue";
-
-import type { Fit } from "../types";
-import {
-  confidenceLabel,
-  formatYears,
-  verdictClass,
-  verdictLabel,
-} from "../utils/format";
+import { confidenceLabel, verdictClass, verdictLabel } from "../utils";
+import type { Fit } from "@/types";
 import FitItem from "./FitItem.vue";
-
-import ReportNumber from "./ReportNumber.vue";
+import ReportNumber from "./ReportNum.vue";
 
 const props = defineProps<{ fit: Fit }>();
 
@@ -73,13 +66,13 @@ const hasYears = computed(
       <UCard variant="subtle" class="text-secondary">
         <div class="font-semibold">Релевантный опыт</div>
         <div class="font-bold">
-          {{ formatYears(fit.relevant_experience_years) }}
+          {{ fit.relevant_experience_years }}
         </div>
       </UCard>
       <UCard variant="subtle" class="text-secondary">
         <div class="font-semibold">Требуется</div>
         <div class="font-bold">
-          {{ formatYears(fit.required_experience_years) }}
+          {{ fit.required_experience_years }}
         </div>
       </UCard>
     </div>

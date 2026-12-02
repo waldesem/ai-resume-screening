@@ -72,16 +72,3 @@ export interface ScreeningReport {
   recommendation?: string;
   analysis_errors?: AnalysisError[];
 }
-
-export interface HistoryEntry {
-  id: string;
-  createdAt: string;
-  candidate: string;
-  position: string;
-  verdict: string;
-  verdictLabel: string;
-  score: number | null;
-  high: number;
-  medium: number;
-  low: number;
-}
