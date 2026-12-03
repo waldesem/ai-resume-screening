@@ -43,48 +43,55 @@ function onFormError(message: string): void {
 </script>
 
 <template>
-  <UForm :state="{ candidate }" @submit="submit">
-    <div class="grid gap-3">
-      <UFileUpload
-        v-if="!candidate"
-        v-model="file"
-        accept=".json,application/json"
-        label="Выберите/перенесите JSON-файл"
-        description="Поддерживаются UTF-8, UTF-16 и Windows-1251"
-        reset
-        required
-      />
+  <UCard
+    title="Проверка анкеты"
+    description="Загрузите JSON-файл анкеты или вставьте JSON текстом"
+    class="no-print"
+    :ui="{ header: 'border-none pb-1' }"
+  >
+    <UForm :state="{ candidate }" @submit="submit">
+      <div class="grid gap-3">
+        <UFileUpload
+          v-if="!candidate"
+          v-model="file"
+          accept=".json,application/json"
+          label="Выберите/перенесите JSON-файл"
+          description="Поддерживаются UTF-8, UTF-16 и Windows-1251"
+          reset
+          required
+        />
 
-      <UTextarea
-        v-if="candidate"
-        :value="candidate"
-        :rows="8"
-        :leading="loading"
-        variant="outline"
-        class="relative flex flex-col font-mono text-xs pb-2"
-        placeholder='{"positionName": "...", "experience": []}'
-        disabled
-      />
+        <UTextarea
+          v-if="candidate"
+          :value="candidate"
+          :rows="8"
+          :leading="loading"
+          variant="outline"
+          class="relative flex flex-col font-mono text-xs pb-2"
+          placeholder='{"positionName": "...", "experience": []}'
+          disabled
+        />
 
-      <div class="flex flex-wrap justify-between">
-        <UBadge v-if="file" :label="file.name" color="secondary" />
-        <UFieldGroup v-if="candidate" size="sm">
-          <UButton
-            label="Очистить"
-            :loading="loading"
-            type="reset"
-            @click="
-              emit('reset');
-              file = null;
-            "
-          />
-          <UButton
-            :label="loading ? 'Анализируем…' : 'Проверить'"
-            :loading="loading"
-            type="submit"
-          />
-        </UFieldGroup>
+        <div class="flex flex-wrap justify-between">
+          <UBadge v-if="file" :label="file.name" color="secondary" />
+          <UFieldGroup v-if="candidate" size="sm">
+            <UButton
+              label="Очистить"
+              :loading="loading"
+              type="reset"
+              @click="
+                emit('reset');
+                file = null;
+              "
+            />
+            <UButton
+              :label="loading ? 'Анализируем…' : 'Проверить'"
+              :loading="loading"
+              type="submit"
+            />
+          </UFieldGroup>
+        </div>
       </div>
-    </div>
-  </UForm>
+    </UForm>
+  </UCard>
 </template>

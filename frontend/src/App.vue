@@ -18,7 +18,7 @@ const ScreenForm = defineAsyncComponent(
 
 const toast = useToast();
 
-const active = ref<string>("");
+const active = ref("");
 const candidate = ref("");
 const loading = ref(false);
 const report = ref<ScreeningReport | null>(null);
@@ -99,35 +99,26 @@ const items: TimelineItem[] = [
 <template>
   <UApp>
     <UContainer>
-      <header class="flex items-center justify-between my-5 no-print">
-        <div class="flex items-center gap-2 text-primary">
-          <UIcon name="i-lucide-cpu-ai" size="32" />
-          <div class="text-xl font-bold text-error">Resume Screening</div>
-        </div>
+      <header class="flex items-center gap-2 my-5 no-print">
+        <UIcon name="i-lucide-cpu-ai" class="text-primary" size="32" />
+        <div class="text-xl font-bold text-error">Resume Screening</div>
       </header>
       <UMain>
         <div class="grid gap-3">
-          <UCard
-            title="Проверка анкеты"
-            description="Загрузите JSON-файл анкеты или вставьте JSON текстом"
-            class="no-print"
-            :ui="{ header: 'border-none pb-1' }"
-          >
-            <ScreenForm
-              :candidate="candidate"
-              :loading="loading"
-              @update="
-                candidate = $event;
-                active = 'upload';
-              "
-              @reset="
-                candidate = '';
-                active = '';
-                report = null;
-              "
-              @submit="onSubmit"
-            />
-          </UCard>
+          <ScreenForm
+            :candidate="candidate"
+            :loading="loading"
+            @update="
+              candidate = $event;
+              active = 'upload';
+            "
+            @reset="
+              candidate = '';
+              active = '';
+              report = null;
+            "
+            @submit="onSubmit"
+          />
 
           <UCard class="no-print">
             <UTimeline
