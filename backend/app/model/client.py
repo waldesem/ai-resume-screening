@@ -7,14 +7,11 @@
 
 from __future__ import annotations
 
-import logging
 import os
 import re
 
 import orjson
 import ollama
-
-logger = logging.getLogger(__name__)
 
 DEFAULT_MODEL = "hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M"
 
@@ -76,5 +73,4 @@ async def chat_json(prompt: str, *, temperature: float = 0.0) -> dict:
         raise LLMError(f"Не удалось вызвать модель Ollama: {exc}") from exc
 
     raw = (response.get("message") or {}).get("content", "")
-    logger.debug("Ответ модели (%s): %s", get_model(), raw)
     return safe_json_parse(raw)

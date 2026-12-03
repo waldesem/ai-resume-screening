@@ -23,7 +23,7 @@
 Vue 3 + Vite UI (:5173 в dev, :8000 после сборки)
         │  POST JSON { candidate }
         ▼
-FastAPI backend (:8000)
+Quart backend (:8000)
         │
         ├── app/checks.py                  → формальные проверки (без LLM)
         ├── contradiction_agent            → смысловые противоречия (LLM)
@@ -34,8 +34,8 @@ FastAPI backend (:8000)
 ```
 
 Фронтенд — отдельное SPA на Vue 3 + TypeScript + Vite. В режиме разработки
-Vite проксирует запросы `/screening` и `/health` на FastAPI. Собранное
-приложение (`frontend/dist`) FastAPI автоматически раздаёт на `/`, поэтому для
+Vite проксирует запросы `/screening` и `/health` на Quart. Собранное
+приложение (`frontend/dist`) Quart автоматически раздаёт на `/`, поэтому для
 production достаточно одного backend-процесса.
 
 ---
@@ -152,7 +152,7 @@ source .venv/bin/activate # .venv/bin/Activate.ps1
 ### 4. Запуск backend
 
 ```bash
-uv run uvicorn app.main:app --reload
+uv run start
 ```
 
 Backend доступен на **<http://localhost:8000>**.
@@ -177,11 +177,11 @@ cd frontend
 bun run build
 ```
 
-После сборки FastAPI при следующем старте увидит `frontend/app/static` и начнёт
+После сборки Quart при следующем старте увидит `frontend/app/static` и начнёт
 раздавать интерфейс на **<http://localhost:8000>**:
 
 ```bash
-uv run uvicorn app.main:app --host 0.0.0.0 --port 8000
+uv run hypercorn app:app
 ```
 
 ---
@@ -247,11 +247,11 @@ curl http://localhost:8000/health
 ```bash
 backend/
 └── app/
+    ├── __init__.py                 # сервер Quart
     ├── agents/
     │   ├── contradiction_agent.py  # смысловые противоречия (LLM)
     │   ├── fit_agent.py            # соответствие должности (LLM)
     │   └── screening_agent.py      # оркестратор отчёта
-    ├── main.py                     # FastAPI + раздача frontend/dist
     ├── models/
     |   ├── llm.py                  # обёртка Ollama
     |   └── prompts.py              # промпты
@@ -270,7 +270,7 @@ frontend/
 │   │   ├── ContradictionsPanel.vue
 │   │   └── FitPanel.vue
 │   ├── utils/                      # парсинг JSON, формат, экспорт
-│   ├── api.ts                      # клиент FastAPI
+│   ├── api.ts                      # клиент Quart
 │   ├── types.ts
 │   ├── App.vue
 │   └── main.ts

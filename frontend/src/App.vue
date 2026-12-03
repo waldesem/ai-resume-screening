@@ -138,7 +138,7 @@ const items: TimelineItem[] = [
           <span>AI Resume Screening</span>
         </template>
         <template #right>
-          <span>FastAPI · Ollama · Qwen · Vue</span>
+          <span>Quart · Ollama · Qwen · Vue</span>
         </template>
       </UFooter>
     </UContainer>

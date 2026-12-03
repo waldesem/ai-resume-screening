@@ -46,15 +46,12 @@ export async function screenCandidate(
   candidate: unknown,
 ): Promise<ScreeningReport> {
   const controller = new AbortController();
-  const timer = window.setTimeout(
-    () => controller.abort(),
-    REQUEST_TIMEOUT_MS,
-  );
+  const timer = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
   const payload = { candidate };
 
   try {
-    const response = await fetch(`${API_BASE_URL}/screening/`, {
+    const response = await fetch(`${API_BASE_URL}/screening`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -75,11 +72,11 @@ export async function screenCandidate(
     }
     if (error instanceof DOMException && error.name === "AbortError") {
       throw new ApiError(
-        "Backend не ответил за отведённое время (10 минут). Проверьте, что Ollama и FastAPI работают.",
+        "Backend не ответил за отведённое время (10 минут). Проверьте, что Ollama и Quart работают.",
       );
     }
     throw new ApiError(
-      `Не удалось подключиться к backend (${API_BASE_URL || "текущий адрес"}). Проверьте, запущен ли FastAPI.`,
+      `Не удалось подключиться к backend (${API_BASE_URL || "текущий адрес"}). Проверьте, запущен ли Quart.`,
     );
   } finally {
     window.clearTimeout(timer);
@@ -88,10 +85,7 @@ export async function screenCandidate(
 
 export async function checkHealth(): Promise<boolean> {
   const controller = new AbortController();
-  const timer = window.setTimeout(
-    () => controller.abort(),
-    HEALTH_TIMEOUT_MS,
-  );
+  const timer = window.setTimeout(() => controller.abort(), HEALTH_TIMEOUT_MS);
 
   try {
     const response = await fetch(`${API_BASE_URL}/health`, {

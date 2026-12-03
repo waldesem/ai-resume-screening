@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from pydantic import AliasChoices, BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 def _as_text(value: Any) -> str:
@@ -103,11 +103,7 @@ class ExperienceEntry(_BaseModel):
     possibility_contact_employer: bool = Field(
         default=True, alias="possibilityContactEmployer"
     )
-    reason: str = Field(
-        default="",
-        alias="fireReason",
-        validation_alias=AliasChoices("fireReason", "reason", "dismissalReason"),
-    )
+    reason: str = Field(default="", alias="fireReason")
 
     @field_validator("current_job", "possibility_contact_employer", mode="before")
     @classmethod
@@ -132,16 +128,8 @@ class ExperienceEntry(_BaseModel):
 class OrganizationEntry(_BaseModel):
     """Запись об организации, связанной с кандидатом."""
 
-    view: str = Field(
-        default="",
-        alias="activity",
-        validation_alias=AliasChoices("activity", "activityType"),
-    )
-    organization: str = Field(
-        default="",
-        alias="name",
-        validation_alias=AliasChoices("name", "organization"),
-    )
+    view: str = Field(default="", alias="activity")
+    organization: str = Field(default="", alias="name")
     inn: str | None = Field(default=None)
 
     @field_validator("view", "organization", "inn", mode="before")
