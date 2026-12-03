@@ -270,7 +270,6 @@ frontend/
 │   │   ├── ContradictionsPanel.vue
 │   │   └── FitPanel.vue
 │   ├── utils/                      # парсинг JSON, формат, экспорт
-│   ├── api.ts                      # клиент Quart
 │   ├── types.ts
 │   ├── App.vue
 │   └── main.ts

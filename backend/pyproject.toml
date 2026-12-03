@@ -46,7 +46,6 @@ exclude = [
     "buck-out",
     "build",
     "dist",
-    "node_modules",
     "site-packages",
     "venv",
 ]
