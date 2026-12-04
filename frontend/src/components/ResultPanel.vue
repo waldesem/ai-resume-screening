@@ -2,20 +2,11 @@
 import type { AnalysisError } from "../types";
 import ReportNumber from "./ReportNum.vue";
 
-const { color, title, errors } = defineProps({
-  color: {
-    type: String,
-    required: true,
-  },
-  title: {
-    type: String,
-    required: true,
-  },
-  errors: {
-    type: Array<AnalysisError>,
-    default: () => [],
-  },
-});
+const { color, title, errors } = defineProps<{
+  color: string;
+  title: string;
+  errors: Array<AnalysisError>;
+}>();
 </script>
 
 <template>

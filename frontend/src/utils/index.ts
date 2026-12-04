@@ -103,7 +103,7 @@ export function verdictLabel(verdict?: string | null): string {
 }
 
 export function verdictClass(
-  verdict?: string | null,
+  verdict?: string,
 ): "success" | "warning" | "error" | "secondary" {
   switch (verdict) {
     case "suitable":

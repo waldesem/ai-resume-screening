@@ -1,13 +1,9 @@
 <script setup lang="ts">
-import { defineAsyncComponent, nextTick, ref } from "vue";
+import { defineAsyncComponent, ref, watch } from "vue";
 
-import { TimelineItem } from "@nuxt/ui";
+import { screenPerson } from "./api.ts";
+import type { StepperItem } from "@nuxt/ui";
 import type { ScreeningReport } from "./types";
-
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "").replace(
-  /\/+$/,
-  "",
-);
 
 const ReportView = defineAsyncComponent(
   () => import("./components/ReportView.vue"),
@@ -18,66 +14,21 @@ const ScreenForm = defineAsyncComponent(
 
 const toast = useToast();
 
-const active = ref("");
+const activity = ref<"analyze" | "report" | "upload" | null>(null);
 const candidate = ref("");
-const loading = ref(false);
 const report = ref<ScreeningReport | null>(null);
-const reportAnchor = ref<HTMLElement | null>(null);
 
-async function onSubmit(candidate: unknown) {
-  loading.value = true;
-  active.value = "analyze";
-  const controller = new AbortController();
-  const timer = window.setTimeout(() => controller.abort(), 600_000);
-  try {
-    const response = await fetch(`${API_BASE_URL}/screening`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
-      body: JSON.stringify({ candidate }),
-      signal: controller.signal,
-    });
-
-    if (response.ok) {
-      active.value = "report";
-      report.value = (await response.json()) as ScreeningReport;
-      toast.add({
-        title: "Успех",
-        description: "Анкета обработана",
-        color: "success",
-      });
-      await nextTick();
-      reportAnchor.value?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
-    } else {
-      toast.add({
-        title: "Ошибка",
-        description: "Сервер вернул неожиданный статус.",
-        color: "error",
-      });
-      active.value = "";
-    }
-  } catch (err) {
-    toast.add({
-      title: "Ошибка",
-      description: err instanceof Error ? err.message : String(err),
-      color: "error",
-    });
-    active.value = "";
-  } finally {
-    loading.value = false;
-    window.clearTimeout(timer);
+watch(activity, (newValue) => {
+  if (!newValue) {
+    candidate.value = "";
+    report.value = null;
   }
-}
+});
 
-const items: TimelineItem[] = [
+const items: StepperItem[] = [
   {
     title: "Загрузка файла",
-    description: "Загрузите или перетащить файл с расширением .json.",
+    description: "Загрузите файл с расширением .json.",
     icon: "i-lucide-download",
     value: "upload",
   },
@@ -94,60 +45,71 @@ const items: TimelineItem[] = [
     value: "report",
   },
 ];
+
+async function onSubmit(candidate: unknown) {
+  activity.value = "analyze";
+  try {
+    const response = await screenPerson(candidate);
+    if (response.ok) {
+      activity.value = "report";
+      report.value = (await response.json()) as ScreeningReport;
+      toast.add({
+        title: "Успех",
+        description: "Анкета обработана",
+        color: "success",
+      });
+      return;
+    }
+    toast.add({
+      title: "Ошибка",
+      description: "Сервер вернул неожиданный статус.",
+      color: "error",
+    });
+  } catch (err) {
+    toast.add({
+      title: "Ошибка",
+      description: err instanceof Error ? err.message : String(err),
+      color: "error",
+    });
+  } finally {
+    activity.value = null;
+  }
+}
 </script>
 
 <template>
   <UApp>
     <UContainer>
-      <header class="flex items-center gap-2 my-5 no-print">
+      <UHeader>
+        <!-- <header class="flex items-center gap-2 my-5 no-print"> -->
         <UIcon name="i-lucide-cpu-ai" class="text-primary" size="32" />
-        <div class="text-xl font-bold text-error">Resume Screening</div>
-      </header>
+        <div class="text-xl font-bold text-error ms-2">Resume Screening</div>
+        <!-- </header> -->
+      </UHeader>
       <UMain>
-        <div class="grid gap-3">
+        <div class="grid grid-3">
           <ScreenForm
             :candidate="candidate"
-            :loading="loading"
+            :activity="activity"
             @update="
               candidate = $event;
-              active = 'upload';
+              activity = 'upload';
             "
-            @reset="
-              candidate = '';
-              active = '';
-              report = null;
-            "
+            @reset="activity = null"
             @submit="onSubmit"
           />
 
-          <UCard class="no-print">
-            <UTimeline
-              v-model="active"
-              :items="items"
-              orientation="horizontal"
-              :ui="{
-                item: 'items-center text-center',
-                container: 'relative w-full justify-center',
-                separator: 'absolute start-1/2 top-1/2 w-full flex-none',
-                indicator: 'relative z-10',
-                wrapper: 'pe-0',
-              }"
-            />
+          <UCard class="w-full no-print">
+            <UStepper v-model="activity" :items="items" disabled />
           </UCard>
 
-          <div ref="reportAnchor">
-            <ReportView v-if="report" :report="report" />
-          </div>
+          <ReportView v-if="report" :report="report" />
         </div>
       </UMain>
 
-      <UFooter class="text-sm text-secondary my-4 no-print">
-        <template #left>
-          <span>AI Resume Screening</span>
-        </template>
-        <template #right>
-          <span>Quart · Ollama · Qwen · Vue</span>
-        </template>
+      <UFooter class="flex justify-between text-secondary my-4 no-print">
+        <span>AI Resume Screening</span>
+        <span>Quart · Ollama · Qwen · Vue</span>
       </UFooter>
     </UContainer>
   </UApp>

@@ -4,24 +4,14 @@ import { severityClass, severityLabel } from "@/utils";
 import type { Contradictions } from "@/types";
 import ReportNumber from "./ReportNum.vue";
 
-const props = defineProps<{ contradictions: Contradictions }>();
+const {
+  contradictions: { counts, items, has_contradictions, summary },
+} = defineProps<{ contradictions: Contradictions }>();
 
-const counts = computed(
-  () => props.contradictions.counts ?? { high: 0, medium: 0, low: 0 },
-);
-const items = computed(() => props.contradictions.items ?? []);
-const hasFindings = computed(
-  () =>
-    items.value.length > 0 ||
-    (counts.value.high ?? 0) +
-      (counts.value.medium ?? 0) +
-      (counts.value.low ?? 0) >
-      0,
-);
 const severityCards = computed(() => [
-  { label: "Критичные", value: counts.value.high ?? 0, color: "error" },
-  { label: "Средние", value: counts.value.medium ?? 0, color: "warning" },
-  { label: "Незначительные", value: counts.value.low ?? 0, color: "secondary" },
+  { label: "Критичные", value: counts?.high ?? 0, color: "error" },
+  { label: "Средние", value: counts?.medium ?? 0, color: "warning" },
+  { label: "Незначительные", value: counts?.low ?? 0, color: "secondary" },
 ]);
 </script>
 
@@ -29,7 +19,7 @@ const severityCards = computed(() => [
   <div class="grid gap-3 pt-2">
     <ReportNumber num="1" label="Внутренние противоречия" />
 
-    <div class="grid grid-cols-3 gap-3">
+    <UPageGrid>
       <UAlert
         v-for="card in severityCards"
         :key="card.label"
@@ -37,16 +27,12 @@ const severityCards = computed(() => [
         :description="card.value.toString()"
         :title="card.label"
       />
-    </div>
+    </UPageGrid>
+
+    <UAlert v-if="summary" :title="summary" color="primary" />
 
     <UAlert
-      v-if="contradictions.summary"
-      :title="contradictions.summary"
-      color="primary"
-    />
-
-    <UAlert
-      v-if="!hasFindings"
+      v-if="!has_contradictions"
       icon="i-lucide-check-check"
       title="Формальных и смысловых противоречий не найдено."
       color="success"

@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { ref, watchEffect } from "vue";
+import { ref, watch } from "vue";
 import { parseCandidate, readCandidateFile } from "@/utils";
 
-const { candidate, loading } = defineProps<{
+const { candidate, activity } = defineProps<{
   candidate: string;
-  loading: boolean;
+  activity: string | null;
 }>();
 
 const emit = defineEmits(["update", "submit", "reset"]);
@@ -13,10 +13,10 @@ const toast = useToast();
 
 const file = ref<File | null>(null);
 
-watchEffect(async () => {
-  if (file.value) {
+watch(file, async (newValue) => {
+  if (newValue) {
     try {
-      const text = await readCandidateFile(file.value);
+      const text = await readCandidateFile(newValue);
       emit("update", text);
     } catch (error) {
       onFormError((error as Error).message);
@@ -65,7 +65,7 @@ function onFormError(message: string): void {
           v-if="candidate"
           :value="candidate"
           :rows="8"
-          :leading="loading"
+          :loading="activity === 'analyze'"
           variant="outline"
           class="relative flex flex-col font-mono text-xs pb-2"
           placeholder='{"positionName": "...", "experience": []}'
@@ -77,7 +77,7 @@ function onFormError(message: string): void {
           <UFieldGroup v-if="candidate" size="sm">
             <UButton
               label="Очистить"
-              :loading="loading"
+              :loading="activity === 'analyze'"
               type="reset"
               @click="
                 emit('reset');
@@ -85,8 +85,8 @@ function onFormError(message: string): void {
               "
             />
             <UButton
-              :label="loading ? 'Анализируем…' : 'Проверить'"
-              :loading="loading"
+              :label="activity === 'analyze' ? 'Анализируем…' : ' Проверить  '"
+              :disabled="activity === 'analyze'"
               type="submit"
             />
           </UFieldGroup>

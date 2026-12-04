@@ -11,7 +11,6 @@ const ResultPanel = defineAsyncComponent(() => import("./ResultPanel.vue"));
 const { report } = defineProps<{ report: ScreeningReport }>();
 
 const candidate = computed(() => report.candidate ?? {});
-const contradictions = computed(() => report.contradictions ?? {});
 const fit = computed(() => report.fit ?? {});
 const errors = computed(() => report.analysis_errors ?? []);
 const generatedAt = useDateFormat(report.generated_at, "YYYY-MM-DD (ddd)");
@@ -76,7 +75,7 @@ const dataCard: CardFields<CandidateFacts>[] = [
         />
       </div>
 
-      <ContradictPanel :contradictions="contradictions" />
+      <ContradictPanel :contradictions="report.contradictions ?? {}" />
 
       <FitPanel :fit="fit" />
 

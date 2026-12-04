@@ -31,7 +31,7 @@ const hasYears = computed(
   <div class="grid gap-3 pt-2">
     <ReportNumber num="2" label="Соответствие должности" />
 
-    <div class="grid grid-cols-4 gap-3">
+    <UPageGrid>
       <UCard variant="soft">
         <div class="font-semibold text-secondary pb-1">РЕШЕНИЕ</div>
         <UBadge
@@ -41,16 +41,10 @@ const hasYears = computed(
         />
       </UCard>
 
-      <div class="col-span-2">
-        <UCard variant="soft">
-          <div class="font-semibold text-secondary">ШКАЛА СООТВЕТСТВИЯ</div>
-          <UProgress
-            :model-value="score"
-            :color="verdictClass(verdict)"
-            status
-          />
-        </UCard>
-      </div>
+      <UCard variant="soft">
+        <div class="font-semibold text-secondary">ШКАЛА СООТВЕТСТВИЯ</div>
+        <UProgress :model-value="score" :color="verdictClass(verdict)" status />
+      </UCard>
 
       <UCard variant="soft" class="text-secondary">
         <div class="font-semibold pb-1">УВЕРЕННОСТЬ</div>
@@ -58,11 +52,11 @@ const hasYears = computed(
           {{ confidenceLabel(fit.confidence) }}
         </div>
       </UCard>
-    </div>
+    </UPageGrid>
 
     <UAlert v-if="fit.summary" color="info" :title="fit.summary" />
 
-    <div v-if="hasYears" class="grid grid-cols-2 gap-3">
+    <UPageGrid v-if="hasYears">
       <UCard variant="subtle" class="text-secondary">
         <div class="font-semibold">Релевантный опыт</div>
         <div class="font-bold">
@@ -75,9 +69,9 @@ const hasYears = computed(
           {{ fit.required_experience_years }}
         </div>
       </UCard>
-    </div>
+    </UPageGrid>
 
-    <div class="grid grid-cols-2 gap-3">
+    <UPageGrid>
       <UCard>
         <FitItem
           icon="i-lucide-rocket"
@@ -103,6 +97,6 @@ const hasYears = computed(
           :items="unmatched"
         />
       </UCard>
-    </div>
+    </UPageGrid>
   </div>
 </template>
