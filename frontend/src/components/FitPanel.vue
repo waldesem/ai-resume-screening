@@ -1,30 +1,19 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { confidenceLabel, verdictClass, verdictLabel } from "../utils";
-import type { Fit } from "@/types";
+import { confidenceLabel, verdictClass, verdictLabel } from "@/utils";
 import FitItem from "./FitItem.vue";
 import ReportNumber from "./ReportNum.vue";
+import type { Fit } from "@/types";
 
-const props = defineProps<{ fit: Fit }>();
+const { fit } = defineProps<{ fit: Fit }>();
 
-const verdict = computed(() => props.fit.verdict ?? "unknown");
 const score = computed(() => {
-  const value = props.fit.score;
+  const value = fit.score;
   if (value === null || value === undefined) {
     return 0;
   }
   return Math.min(100, Math.max(0, value));
 });
-
-const strengths = computed(() => props.fit.strengths ?? []);
-const gaps = computed(() => props.fit.gaps ?? []);
-const matched = computed(() => props.fit.matched_requirements ?? []);
-const unmatched = computed(() => props.fit.unmatched_requirements ?? []);
-const hasYears = computed(
-  () =>
-    props.fit.relevant_experience_years != null ||
-    props.fit.required_experience_years != null,
-);
 </script>
 
 <template>
@@ -35,15 +24,19 @@ const hasYears = computed(
       <UCard variant="soft">
         <div class="font-semibold text-secondary pb-1">РЕШЕНИЕ</div>
         <UBadge
-          :color="verdictClass(verdict)"
-          :label="verdictLabel(verdict)"
+          :color="verdictClass(fit.verdict ?? 'unknown')"
+          :label="verdictLabel(fit.verdict ?? 'unknown')"
           size="lg"
         />
       </UCard>
 
       <UCard variant="soft">
         <div class="font-semibold text-secondary">ШКАЛА СООТВЕТСТВИЯ</div>
-        <UProgress :model-value="score" :color="verdictClass(verdict)" status />
+        <UProgress
+          :model-value="score"
+          :color="verdictClass(fit.verdict ?? 'unknown')"
+          status
+        />
       </UCard>
 
       <UCard variant="soft" class="text-secondary">
@@ -56,7 +49,12 @@ const hasYears = computed(
 
     <UAlert v-if="fit.summary" color="info" :title="fit.summary" />
 
-    <UPageGrid v-if="hasYears">
+    <UPageGrid
+      v-if="
+        fit.relevant_experience_years != null ||
+        fit.required_experience_years != null
+      "
+    >
       <UCard variant="subtle" class="text-secondary">
         <div class="font-semibold">Релевантный опыт</div>
         <div class="font-bold">
@@ -76,12 +74,12 @@ const hasYears = computed(
         <FitItem
           icon="i-lucide-rocket"
           label="Сильные стороны"
-          :items="strengths"
+          :items="fit.strengths ?? []"
         />
         <FitItem
           icon="i-lucide-thumbs-up"
           label="Совпавшие требования"
-          :items="matched"
+          :items="fit.matched_requirements ?? []"
         />
       </UCard>
 
@@ -89,12 +87,12 @@ const hasYears = computed(
         <FitItem
           icon="i-lucide-triangle-alert"
           label="Пробелы / риски"
-          :items="gaps"
+          :items="fit.gaps ?? []"
         />
         <FitItem
           icon="i-lucide-ban"
           label="Несовпавшие требования"
-          :items="unmatched"
+          :items="fit.unmatched_requirements ?? []"
         />
       </UCard>
     </UPageGrid>

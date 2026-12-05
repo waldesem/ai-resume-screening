@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent } from "vue";
+import { defineAsyncComponent } from "vue";
 import { useDateFormat } from "@vueuse/core";
 import { downloadJson, verdictClass } from "@/utils";
 import type { CandidateFacts, ScreeningReport, CardFields } from "@/types";
@@ -10,9 +10,6 @@ const ResultPanel = defineAsyncComponent(() => import("./ResultPanel.vue"));
 
 const { report } = defineProps<{ report: ScreeningReport }>();
 
-const candidate = computed(() => report.candidate ?? {});
-const fit = computed(() => report.fit ?? {});
-const errors = computed(() => report.analysis_errors ?? []);
 const generatedAt = useDateFormat(report.generated_at, "YYYY-MM-DD (ddd)");
 
 function saveJson(): void {
@@ -47,12 +44,12 @@ const dataCard: CardFields<CandidateFacts>[] = [
         <div>
           <div class="text-primary font-semibold mb-1">ОТЧЕТ О ПРОВЕРКЕ</div>
           <div class="text-xl font-semibold my-1">
-            {{ candidate.full_name || "Кандидат без имени" }}
+            {{ report.candidate?.full_name || "Кандидат без имени" }}
           </div>
           <div class="text-secondary text-sm mt-1">
-            {{ candidate.position_name || "Должность не указана" }}
-            <span v-if="candidate.department">
-              · {{ candidate.department }}
+            {{ report.candidate?.position_name || "Должность не указана" }}
+            <span v-if="report.candidate?.department">
+              · {{ report.candidate?.department }}
             </span>
           </div>
         </div>
@@ -71,18 +68,18 @@ const dataCard: CardFields<CandidateFacts>[] = [
           :key="`${idx}-${data.title}`"
           variant="subtle"
           :title="data.title"
-          :description="data.description(candidate)"
+          :description="data.description(report.candidate ?? {})"
         />
       </div>
 
       <ContradictPanel :contradictions="report.contradictions ?? {}" />
 
-      <FitPanel :fit="fit" />
+      <FitPanel :fit="report.fit ?? {}" />
 
       <ResultPanel
-        :color="verdictClass(fit.verdict)"
+        :color="verdictClass(report.fit?.verdict)"
         :title="report.recommendation || '—'"
-        :errors="errors"
+        :errors="report.analysis_errors ?? []"
       />
 
       <UButton

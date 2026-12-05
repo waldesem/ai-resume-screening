@@ -1,5 +1,9 @@
 """Промпты для LLM-агентов проверки анкеты кандидата."""
 
+import json
+
+from app.schema.schemas import ContradictionRequest, VerdictRequest
+
 CONTRADICTION_ANALYSIS = """
 # HR-комплаенс
 
@@ -109,7 +113,14 @@ CONTRADICTION_ANALYSIS = """
 7. Для новых категорий используй коды "dismissal_reason", "short_tenure",
    "employment_gap", "own_business" (при необходимости с уточнением).
 
-## ВЕРНИ СТРОГО JSON:
+## ВЕРНИ СТРОГО JSON по схеме:
+""" + json.dumps(
+    ContradictionRequest.model_json_schema(),
+    ensure_ascii=False,
+    indent=2,
+)
+
+"""
 {{
   "contradictions": [
     {{
@@ -154,17 +165,9 @@ FIT_EVALUATION = """
 
 score — целое число от 0 до 100, общая оценка соответствия.
 
-## ВЕРНИ СТРОГО JSON:
-{{
-  "verdict": "suitable|partially_suitable|not_suitable",
-  "score": 0,
-  "summary": "обоснование в 2–4 предложениях",
-  "strengths": ["сильная сторона"],
-  "gaps": ["пробел или риск"],
-  "matched_requirements": ["требование, которое подтверждено опытом"],
-  "unmatched_requirements": ["требование, которое не подтверждено"],
-  "relevant_experience_years": null,
-  "required_experience_years": null,
-  "confidence": "high|medium|low"
-}}
-"""
+## ВЕРНИ СТРОГО JSON по схеме:
+""" + json.dumps(
+    VerdictRequest.model_json_schema(),
+    ensure_ascii=False,
+    indent=2,
+)

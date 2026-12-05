@@ -7,7 +7,7 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -239,3 +239,49 @@ class ScreeningRequest(_BaseModel):
     """Тело запроса на проверку анкеты."""
 
     candidate: CandidateProfile
+
+
+class Contradiction(_BaseModel):
+    """Противоречие."""
+
+    severity: Literal["high", "medium", "low"]
+    code: str = Field(description="Код противоречия")
+    title: str = Field(description="Название противоречия")
+    description: str = Field(description="Описание противоречия")
+    fields: list[str] = Field(
+        default_factory=list, description="Поля, на которых есть противоречие"
+    )
+
+
+class ContradictionRequest(_BaseModel):
+    """Тело ответа на проверку анкеты."""
+
+    contradictions: list[Contradiction] = Field(description="Противоречия")
+    summary: str = Field(
+        description="Краткое описание результата проверки в 2–4 предложениях"
+    )
+
+
+class VerdictRequest(_BaseModel):
+    """Тело ответа на проверку анкеты."""
+
+    verdict: Literal["suitable", "partially_suitable", "not_suitable"]
+    score: int | float = Field(default=0)
+    summary: str = Field(
+        description="Краткое описание результата проверки в 2–4 предложениях"
+    )
+    strengths: list[str] = Field(default_factory=list, description="Сильные стороны")
+    gaps: list[str] = Field(default_factory=list, description="Пробелы")
+    matched_requirements: list[str] = Field(
+        default_factory=list, description="Требование, которое подтверждено опытом"
+    )
+    unmatched_requirements: list[str] = Field(
+        default_factory=list, description="Требование, которое не подтверждено опытом"
+    )
+    relevant_experience_years: int | float | None = Field(
+        default=None, description="Количество лет опыта, которое является релевантным"
+    )
+    required_experience_years: int | float | None = Field(
+        default=None, description="Количество лет опыта, которое является обязательным"
+    )
+    confidence: Literal["high", "medium", "low"]

@@ -4,14 +4,24 @@ import { severityClass, severityLabel } from "@/utils";
 import type { Contradictions } from "@/types";
 import ReportNumber from "./ReportNum.vue";
 
-const {
-  contradictions: { counts, items, has_contradictions, summary },
-} = defineProps<{ contradictions: Contradictions }>();
+const { contradictions } = defineProps<{ contradictions: Contradictions }>();
 
 const severityCards = computed(() => [
-  { label: "Критичные", value: counts?.high ?? 0, color: "error" },
-  { label: "Средние", value: counts?.medium ?? 0, color: "warning" },
-  { label: "Незначительные", value: counts?.low ?? 0, color: "secondary" },
+  {
+    label: "Критичные",
+    value: contradictions.counts?.high ?? 0,
+    color: "error",
+  },
+  {
+    label: "Средние",
+    value: contradictions.counts?.medium ?? 0,
+    color: "warning",
+  },
+  {
+    label: "Незначительные",
+    value: contradictions.counts?.low ?? 0,
+    color: "secondary",
+  },
 ]);
 </script>
 
@@ -29,10 +39,14 @@ const severityCards = computed(() => [
       />
     </UPageGrid>
 
-    <UAlert v-if="summary" :title="summary" color="primary" />
+    <UAlert
+      v-if="contradictions.summary"
+      :title="contradictions.summary"
+      color="primary"
+    />
 
     <UAlert
-      v-if="!has_contradictions"
+      v-if="!contradictions.has_contradictions"
       icon="i-lucide-check-check"
       title="Формальных и смысловых противоречий не найдено."
       color="success"
@@ -40,7 +54,7 @@ const severityCards = computed(() => [
 
     <div v-else>
       <UCard
-        v-for="(item, index) in items"
+        v-for="(item, index) in contradictions.items"
         :key="`${item.code ?? 'item'}-${index}`"
         :ui="{ header: 'border-none' }"
       >

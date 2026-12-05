@@ -5,7 +5,7 @@ import path from "path";
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, ".", "");
-  const backend = env.VITE_BACKEND_PROXY || "http://localhost:8000";
+  const backend = env.VITE_BACKEND_PROXY || "http://localhost:5000";
 
   return {
     plugins: [

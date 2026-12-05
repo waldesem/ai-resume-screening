@@ -12,14 +12,12 @@ const ScreenForm = defineAsyncComponent(
   () => import("./components/ScreenForm.vue"),
 );
 
-const toast = useToast();
-
-const activity = ref<"analyze" | "report" | "upload" | null>(null);
+const activity = ref<"analyze" | "report" | "upload" | "init">("init");
 const candidate = ref("");
 const report = ref<ScreeningReport | null>(null);
 
 watch(activity, (newValue) => {
-  if (!newValue) {
+  if (newValue === "init") {
     candidate.value = "";
     report.value = null;
   }
@@ -58,21 +56,21 @@ async function onSubmit(candidate: unknown) {
         description: "Анкета обработана",
         color: "success",
       });
-      return;
+    } else {
+      activity.value = "init";
+      toast.add({
+        title: "Ошибка",
+        description: "Сервер вернул неожиданный статус.",
+        color: "error",
+      });
     }
-    toast.add({
-      title: "Ошибка",
-      description: "Сервер вернул неожиданный статус.",
-      color: "error",
-    });
   } catch (err) {
+    activity.value = "init";
     toast.add({
       title: "Ошибка",
       description: err instanceof Error ? err.message : String(err),
       color: "error",
     });
-  } finally {
-    activity.value = null;
   }
 }
 </script>
@@ -80,14 +78,12 @@ async function onSubmit(candidate: unknown) {
 <template>
   <UApp>
     <UContainer>
-      <UHeader>
-        <!-- <header class="flex items-center gap-2 my-5 no-print"> -->
+      <header class="flex items-center gap-2 my-5 no-print">
         <UIcon name="i-lucide-cpu-ai" class="text-primary" size="32" />
         <div class="text-xl font-bold text-error ms-2">Resume Screening</div>
-        <!-- </header> -->
-      </UHeader>
+      </header>
       <UMain>
-        <div class="grid grid-3">
+        <div class="grid gap-y-3">
           <ScreenForm
             :candidate="candidate"
             :activity="activity"
@@ -95,7 +91,7 @@ async function onSubmit(candidate: unknown) {
               candidate = $event;
               activity = 'upload';
             "
-            @reset="activity = null"
+            @reset="activity = 'init'"
             @submit="onSubmit"
           />
 
@@ -107,9 +103,9 @@ async function onSubmit(candidate: unknown) {
         </div>
       </UMain>
 
-      <UFooter class="flex justify-between text-secondary my-4 no-print">
-        <span>AI Resume Screening</span>
-        <span>Quart · Ollama · Qwen · Vue</span>
+      <UFooter class="text-secondary text-sm my-4 no-print">
+        <template #left>AI Resume Screening</template>
+        <template #right>Quart · Ollama · Qwen · Vue</template>
       </UFooter>
     </UContainer>
   </UApp>

@@ -9,8 +9,6 @@ const { candidate, activity } = defineProps<{
 
 const emit = defineEmits(["update", "submit", "reset"]);
 
-const toast = useToast();
-
 const file = ref<File | null>(null);
 
 watch(file, async (newValue) => {
@@ -65,7 +63,6 @@ function onFormError(message: string): void {
           v-if="candidate"
           :value="candidate"
           :rows="8"
-          :loading="activity === 'analyze'"
           variant="outline"
           class="relative flex flex-col font-mono text-xs pb-2"
           placeholder='{"positionName": "...", "experience": []}'
@@ -77,7 +74,7 @@ function onFormError(message: string): void {
           <UFieldGroup v-if="candidate" size="sm">
             <UButton
               label="Очистить"
-              :loading="activity === 'analyze'"
+              :disabled="activity === 'analyze'"
               type="reset"
               @click="
                 emit('reset');
