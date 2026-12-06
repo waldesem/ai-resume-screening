@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { defineAsyncComponent } from "vue";
+import { computed, defineAsyncComponent } from "vue";
 import { useDateFormat } from "@vueuse/core";
 import { downloadJson, verdictClass } from "@/utils";
 import type { CandidateFacts, ScreeningReport, CardFields } from "@/types";
@@ -8,13 +8,18 @@ const ContradictPanel = defineAsyncComponent(() => import("./ContraPanel.vue"));
 const FitPanel = defineAsyncComponent(() => import("./FitPanel.vue"));
 const ResultPanel = defineAsyncComponent(() => import("./ResultPanel.vue"));
 
-const { report } = defineProps<{ report: ScreeningReport }>();
+const props = defineProps<{ report: ScreeningReport }>();
 
-const generatedAt = useDateFormat(report.generated_at, "YYYY-MM-DD (ddd)");
+const report = computed(() => props.report);
+
+const generatedAt = useDateFormat(
+  report.value.generated_at,
+  "YYYY-MM-DD (ddd)",
+);
 
 function saveJson(): void {
   const stamp = useDateFormat(new Date(), "YYYY-MM-DD (ddd)");
-  downloadJson(report, `report_${stamp.value}.json`);
+  downloadJson(report.value, `report_${stamp.value}.json`);
 }
 
 const dataCard: CardFields<CandidateFacts>[] = [

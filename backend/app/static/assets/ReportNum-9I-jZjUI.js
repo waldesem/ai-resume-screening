@@ -1,0 +1,1 @@
+import{$ as e,H as t,K as n,St as r,U as i,z as a}from"./index-DgV4xwQz.js";var o={class:`inline-block font-semibold text-lg pt-2`},s={class:`bg-elevated px-2 rounded-lg`},c=n({__name:`ReportNum`,props:[`num`,`label`],setup(n){return(c,l)=>(e(),t(`div`,o,[a(`span`,s,r(n.num),1),i(` `+r(n.label),1)]))}});export{c as t};

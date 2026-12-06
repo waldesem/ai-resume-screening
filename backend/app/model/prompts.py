@@ -1,9 +1,5 @@
 """Промпты для LLM-агентов проверки анкеты кандидата."""
 
-import json
-
-from app.schema.schemas import ContradictionRequest, VerdictRequest
-
 CONTRADICTION_ANALYSIS = """
 # HR-комплаенс
 
@@ -27,6 +23,9 @@ CONTRADICTION_ANALYSIS = """
 
 Исходная анкета в JSON:
 {candidate_json}
+
+Описание и схема:
+{candidate_schema}
 
 ## АНАЛИЗ БИОГРАФИИ:
 - отсутсвие ИНН, СНИЛС, документов удостоверяющих личность, адресов жительства и
@@ -114,27 +113,8 @@ CONTRADICTION_ANALYSIS = """
    "employment_gap", "own_business" (при необходимости с уточнением).
 
 ## ВЕРНИ СТРОГО JSON по схеме:
-""" + json.dumps(
-    ContradictionRequest.model_json_schema(),
-    ensure_ascii=False,
-    indent=2,
-)
-
+{contradictions_schema}
 """
-{{
-  "contradictions": [
-    {{
-      "severity": "high|medium|low",
-      "code": "короткий_код_латиницей",
-      "title": "краткая формулировка",
-      "description": "в чём именно противоречие или риск и на каких полях основано",
-      "fields": ["поле1", "поле2"]
-    }}
-  ],
-  "summary": "краткий итог проверки двумя-тремя фразами"
-}}
-"""
-
 
 FIT_EVALUATION = """
 # HR-экспертиза
@@ -166,8 +146,5 @@ FIT_EVALUATION = """
 score — целое число от 0 до 100, общая оценка соответствия.
 
 ## ВЕРНИ СТРОГО JSON по схеме:
-""" + json.dumps(
-    VerdictRequest.model_json_schema(),
-    ensure_ascii=False,
-    indent=2,
-)
+{verdict_schema}
+"""

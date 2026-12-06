@@ -5,10 +5,12 @@ import FitItem from "./FitItem.vue";
 import ReportNumber from "./ReportNum.vue";
 import type { Fit } from "@/types";
 
-const { fit } = defineProps<{ fit: Fit }>();
+const props = defineProps<{ fit: Fit }>();
+
+const fit = computed(() => props.fit);
 
 const score = computed(() => {
-  const value = fit.score;
+  const value = fit.value.score;
   if (value === null || value === undefined) {
     return 0;
   }

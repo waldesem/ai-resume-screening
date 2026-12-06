@@ -11,7 +11,7 @@ from pydantic import ValidationError
 from app.model.client import chat_json
 from app.model.prompts import CONTRADICTION_ANALYSIS
 from app.schema.schemas import CandidateProfile, ContradictionRequest
-from app.tools.utils import candidate_json, describe_candidate
+from app.tools.utils import describe_candidate
 
 
 async def analyze_contradictions(
@@ -28,7 +28,17 @@ async def analyze_contradictions(
         if findings
         else "[]",
         candidate_summary=describe_candidate(candidate, today),
-        candidate_json=candidate_json(candidate),
+        candidate_json=candidate.model_dump_json(by_alias=True),
+        candidate_schema=json.dumps(
+            CandidateProfile.model_json_schema(),
+            ensure_ascii=False,
+            indent=2,
+        ),
+        contradictions_schema=json.dumps(
+            ContradictionRequest.model_json_schema(),
+            ensure_ascii=False,
+            indent=2,
+        ),
     )
 
     raws = await chat_json(prompt)

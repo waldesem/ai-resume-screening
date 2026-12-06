@@ -224,11 +224,6 @@ def current_job_years(
     return round(total_months / 12, 1)
 
 
-def candidate_json(candidate: CandidateProfile) -> str:
-    """Исходная анкета в JSON (camelCase) для передачи в промпт."""
-    return candidate.model_dump_json(by_alias=True)
-
-
 def describe_candidate(candidate: CandidateProfile, today: date | None = None) -> str:
     """Человекочитаемая сводка анкеты для промптов LLM."""
     today = today or date.today()

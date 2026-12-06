@@ -7,7 +7,7 @@ const { candidate, activity } = defineProps<{
   activity: string | null;
 }>();
 
-const emit = defineEmits(["update", "submit", "reset"]);
+const emit = defineEmits(["update", "submit", "reset", "error"]);
 
 const file = ref<File | null>(null);
 
@@ -32,11 +32,7 @@ function submit() {
 }
 
 function onFormError(message: string): void {
-  toast.add({
-    title: "Ошибка",
-    description: message,
-    color: "error",
-  });
+  emit("error", message);
 }
 </script>
 

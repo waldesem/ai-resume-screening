@@ -12,7 +12,10 @@ const ScreenForm = defineAsyncComponent(
   () => import("./components/ScreenForm.vue"),
 );
 
-const activity = ref<"analyze" | "report" | "upload" | "init">("init");
+const alert = ref({ title: "", description: "", color: "info" });
+const activity = ref<"analyze" | "report" | "upload" | "init" | "error">(
+  "init",
+);
 const candidate = ref("");
 const report = ref<ScreeningReport | null>(null);
 
@@ -51,62 +54,57 @@ async function onSubmit(candidate: unknown) {
     if (response.ok) {
       activity.value = "report";
       report.value = (await response.json()) as ScreeningReport;
-      toast.add({
-        title: "Успех",
-        description: "Анкета обработана",
-        color: "success",
-      });
     } else {
-      activity.value = "init";
-      toast.add({
-        title: "Ошибка",
-        description: "Сервер вернул неожиданный статус.",
-        color: "error",
-      });
+      onError(response.statusText);
     }
   } catch (err) {
-    activity.value = "init";
-    toast.add({
-      title: "Ошибка",
-      description: err instanceof Error ? err.message : String(err),
-      color: "error",
-    });
+    onError(err instanceof Error ? err.message : String(err));
   }
+}
+
+function onError(error: string) {
+  activity.value = "error";
+  alert.value = {
+    title: "Ошибка",
+    description: error,
+    color: "error",
+  };
 }
 </script>
 
 <template>
-  <UApp>
-    <UContainer>
-      <header class="flex items-center gap-2 my-5 no-print">
-        <UIcon name="i-lucide-cpu-ai" class="text-primary" size="32" />
-        <div class="text-xl font-bold text-error ms-2">Resume Screening</div>
-      </header>
-      <UMain>
-        <div class="grid gap-y-3">
-          <ScreenForm
-            :candidate="candidate"
-            :activity="activity"
-            @update="
-              candidate = $event;
-              activity = 'upload';
-            "
-            @reset="activity = 'init'"
-            @submit="onSubmit"
-          />
+  <UContainer>
+    <header class="flex items-center gap-2 my-5 no-print">
+      <UIcon name="i-lucide-cpu-ai" class="text-primary" size="32" />
+      <div class="text-xl font-bold text-error ms-2">Resume Screening</div>
+    </header>
+    <UMain>
+      <div class="grid gap-y-3">
+        <ScreenForm
+          :candidate="candidate"
+          :activity="activity"
+          @error="onError($event)"
+          @update="
+            candidate = $event;
+            activity = 'upload';
+          "
+          @reset="activity = 'init'"
+          @submit="onSubmit"
+        />
 
-          <UCard class="w-full no-print">
-            <UStepper v-model="activity" :items="items" disabled />
-          </UCard>
+        <UCard class="w-full no-print">
+          <UStepper v-model="activity" :items="items" disabled />
+        </UCard>
 
-          <ReportView v-if="report" :report="report" />
-        </div>
-      </UMain>
+        <UAlert v-if="activity === 'error'" v-bind="alert" close />
 
-      <UFooter class="text-secondary text-sm my-4 no-print">
-        <template #left>AI Resume Screening</template>
-        <template #right>Quart · Ollama · Qwen · Vue</template>
-      </UFooter>
-    </UContainer>
-  </UApp>
+        <ReportView v-if="report" :report="report" />
+      </div>
+    </UMain>
+
+    <UFooter class="text-secondary text-sm my-4 no-print">
+      <template #left>AI Resume Screening</template>
+      <template #right>Quart · Ollama · Qwen · Vue</template>
+    </UFooter>
+  </UContainer>
 </template>

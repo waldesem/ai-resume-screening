@@ -40,84 +40,6 @@ production достаточно одного backend-процесса.
 
 ---
 
-## 📥 Входные данные
-
-Особенности приёма:
-
-- имена полей принимаются как в `camelCase` (как в схеме), так и в `snake_case`;
-- лишние поля не отбрасываются;
-- пустые строки и `null` в необязательных полях допустимы;
-- даты понимаются в форматах `ГГГГ-ММ-ДД`, `ДД.ММ.ГГГГ`, `ГГГГ-ММ`, `ГГГГ`.
-
-В интерфейсе анкету можно загрузить файлом (UTF-8 или Windows-1251) либо
-вставить текстом. Если в JSON есть обёртка `{"candidate": {...}}`, она
-разворачивается автоматически.
-
-Соответствие должности оценивается только по названию должности
-(`positionName`) и подразделению (`department`) из анкеты.
-
----
-
-## 📤 Отчёт
-
-```json
-{
-  "generated_at": "2026-11-22T13:00:00",
-  "model": "Qwen3-8B-GGUF:Q4_K_M",
-  "candidate": {
-    "full_name": "Иванов Пётр",
-    "position_name": "Ведущий аналитик данных",
-    "department": "Департамент аналитики",
-    "age": 33,
-    "career_start": "2014-09-01",
-    "career_span_years": 12.2,
-    "has_job": true,
-    "education_count": 2,
-    "experience_count": 2
-  },
-  "contradictions": {
-    "has_contradictions": true,
-    "counts": { "high": 1, "medium": 2, "low": 0 },
-    "items": [
-      {
-        "severity": "high",
-        "title": "Работа началась в слишком раннем возрасте",
-        "description": "…",
-        "fields": ["experience[0].beginDate", "birthday"],
-        "source": "rule"
-      }
-    ],
-    "summary": "…"
-  },
-  "fit": {
-    "verdict": "partially_suitable",
-    "score": 72,
-    "summary": "…",
-    "strengths": ["…"],
-    "gaps": ["…"],
-    "matched_requirements": ["…"],
-    "unmatched_requirements": ["…"],
-    "relevant_experience_years": 12.2,
-    "required_experience_years": 3.0,
-    "confidence": "high"
-  },
-  "recommendation": "…",
-  "analysis_errors": []
-}
-```
-
-- `contradictions.items[].source` — `rule` (детерминированная проверка) или
-  `llm` (смысловое противоречие).
-- `fit.verdict` — `suitable`, `partially_suitable`, `not_suitable` или
-  `unknown`, если LLM недоступна.
-- `analysis_errors` — сбои LLM-этапов; отчёт при этом всё равно возвращается
-  с результатами формальных проверок.
-
-Интерфейс показывает отчёт по секциям, позволяет скачать полный JSON, а также
-ведёт историю проверок в `localStorage` с экспортом в CSV.
-
----
-
 ## 🚀 Запуск
 
 ### Требования
@@ -167,9 +89,6 @@ bun install
 bun run dev
 ```
 
-Откройте **<http://localhost:5173>**. Vite проксирует `/screening` и `/health`
-на backend, поэтому CORS для dev-режима не требуется.
-
 ### 6. Production-сборка
 
 ```bash
@@ -191,19 +110,12 @@ uv run hypercorn app:app
 ### `POST /screening/`
 
 ```bash
-curl -X POST http://localhost:8000/screening/ \
+curl -X POST http://localhost:5000/screening/ \
   -H "Content-Type: application/json" \
   -d '{
     "candidate": { "...": "анкета по схеме" }
   }'
 ```
-
-### `GET /health`
-
-```bash
-curl http://localhost:8000/health
-```
-
 ---
 
 ## 🧩 Что проверяют формальные правила
@@ -229,7 +141,9 @@ curl http://localhost:8000/health
 | Переменная     | Назначение                                         | По умолчанию                                  |
 | -------------- | -------------------------------------------------- | --------------------------------------------- |
 | `LLM`          | модель Ollama                                      | `Qwen3-8B-GGUF:Q4_K_M.2`                      |
-| `CORS_ORIGINS` | дополнительные origin для браузера (через запятую) | `http://localhost:5173,http://127.0.0.1:5173` |
+| `PORT`         | порт сервера                                       | `5000`                                        |
+| `HOST`        | хост сервера                                       | `0.0.0.0`                                     |
+| `DEBUG`        | режим отладки                                      | `False`                                       |
 
 ### Frontend
 

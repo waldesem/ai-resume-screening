@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from datetime import date
 from typing import Any
 
@@ -35,6 +36,11 @@ async def evaluate_fit(
 
     prompt = FIT_EVALUATION.format(
         candidate_summary=describe_candidate(candidate, today),
+        verdict_schema=json.dumps(
+            VerdictRequest.model_json_schema(),
+            ensure_ascii=False,
+            indent=2,
+        ),
     )
 
     raw = await chat_json(prompt)

@@ -4,22 +4,24 @@ import { severityClass, severityLabel } from "@/utils";
 import type { Contradictions } from "@/types";
 import ReportNumber from "./ReportNum.vue";
 
-const { contradictions } = defineProps<{ contradictions: Contradictions }>();
+const props = defineProps<{ contradictions: Contradictions }>();
+
+const contradictions = computed(() => props.contradictions);
 
 const severityCards = computed(() => [
   {
     label: "Критичные",
-    value: contradictions.counts?.high ?? 0,
+    value: contradictions.value.counts?.high ?? 0,
     color: "error",
   },
   {
     label: "Средние",
-    value: contradictions.counts?.medium ?? 0,
+    value: contradictions.value.counts?.medium ?? 0,
     color: "warning",
   },
   {
     label: "Незначительные",
-    value: contradictions.counts?.low ?? 0,
+    value: contradictions.value.counts?.low ?? 0,
     color: "secondary",
   },
 ]);
