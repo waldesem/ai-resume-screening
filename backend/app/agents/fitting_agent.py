@@ -27,13 +27,8 @@ _DEFAULT_FIT: dict[str, Any] = {
 }
 
 
-async def evaluate_fit(
-    candidate: CandidateProfile,
-    today: date | None = None,
-) -> dict[str, Any]:
+async def evaluate_fit(candidate: CandidateProfile, today: date) -> dict[str, Any]:
     """Оценивает соответствие профиля кандидата должности через LLM."""
-    today = today or date.today()
-
     prompt = FIT_EVALUATION.format(
         candidate_summary=describe_candidate(candidate, today),
         verdict_schema=json.dumps(

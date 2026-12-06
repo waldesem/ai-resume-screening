@@ -3,7 +3,6 @@
 from pydantic import ValidationError
 from quart import Quart, abort, jsonify, request
 
-
 from app.agents.screening_agent import screen_candidate
 from app.schema.schemas import ScreeningRequest
 
@@ -27,7 +26,7 @@ async def screen_data():
         return abort(400)
     else:
         report = await screen_candidate(payload.candidate)
-        return jsonify({"content": report})
+        return jsonify(report)
 
 
 def run():

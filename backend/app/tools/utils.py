@@ -67,13 +67,12 @@ def earliest_experience_start(
     experience: list[ExperienceEntry],
 ) -> date | None:
     """Самая ранняя распознанная дата начала работы."""
-    starts = [parse_date(item.begin_date) for item in experience]
-    valid = [start for start in starts if start is not None]
-    return min(valid) if valid else None
+    starts = [item.begin_date for item in experience]
+    return min(starts)
 
 
 def experience_periods(
-    experience: list[ExperienceEntry], today: date | None = None
+    experience: list[ExperienceEntry], today: date
 ) -> list[dict[str, Any]]:
     """Периоды работы с рассчитанной длительностью.
 
@@ -81,7 +80,6 @@ def experience_periods(
     без ``endDate`` и с нераспознанными датами в расчёт не попадают: их
     длительность достоверно определить нельзя.
     """
-    today = today or date.today()
     periods: list[dict[str, Any]] = []
 
     for index, item in enumerate(experience):
@@ -132,42 +130,15 @@ def _merge_intervals(
     return merged
 
 
-def total_experience_months(
-    experience: list[ExperienceEntry], today: date | None = None
-) -> int:
+def total_experience_months(experience: list[ExperienceEntry], today: date) -> int:
     """Суммарный стаж по периодам работы без учёта пересечений и перерывов."""
     periods = experience_periods(experience, today)
     intervals = _merge_intervals([(item["begin"], item["end"]) for item in periods])
     return sum(months_between(start, end) for start, end in intervals)
 
 
-def career_span_years(
-    experience: list[ExperienceEntry], today: date | None = None
-) -> float:
-    """Стаж по датам.
-
-    Если у всех прошлых мест работы указана дата окончания, суммируются
-    фактические периоды (пересечения не считаются дважды). Если хотя бы у
-    одного завершённого места ``endDate`` отсутствует, используется верхняя
-    оценка — интервал от самого раннего начала работы до сегодняшнего дня.
-    """
-    today = today or date.today()
-    periods = experience_periods(experience, today)
-    has_open_ended = any(
-        not item.current_job and not item.end_date for item in experience
-    )
-
-    if periods and not has_open_ended:
-        return round(total_experience_months(experience, today) / 12, 1)
-
-    start = earliest_experience_start(experience)
-    if start is None:
-        return 0.0
-    return round(months_between(start, today) / 12, 1)
-
-
 def employment_gaps(
-    experience: list[ExperienceEntry], today: date | None = None
+    experience: list[ExperienceEntry], today: date
 ) -> list[dict[str, Any]]:
     """Перерывы между периодами работы (от окончания до следующего начала)."""
     periods = experience_periods(experience, today)
@@ -199,11 +170,8 @@ def employment_gaps(
     return gaps
 
 
-def last_employment_end(
-    experience: list[ExperienceEntry], today: date | None = None
-) -> date | None:
+def last_employment_end(experience: list[ExperienceEntry], today: date) -> date | None:
     """Дата последнего известного окончания работы или ``today`` для текущей."""
-    today = today or date.today()
     periods = experience_periods(experience, today)
     if not periods:
         return None
@@ -212,9 +180,7 @@ def last_employment_end(
     return max(item["end"] for item in periods)
 
 
-def current_job_years(
-    experience: list[ExperienceEntry], today: date | None = None
-) -> float:
+def current_job_years(experience: list[ExperienceEntry], today: date) -> float:
     """Суммарная длительность текущих мест работы."""
     total_months = sum(
         item["months"]
@@ -224,9 +190,8 @@ def current_job_years(
     return round(total_months / 12, 1)
 
 
-def describe_candidate(candidate: CandidateProfile, today: date | None = None) -> str:
+def describe_candidate(candidate: CandidateProfile, today: date) -> str:
     """Человекочитаемая сводка анкеты для промптов LLM."""
-    today = today or date.today()
     lines: list[str] = [
         f"Целевая должность: {candidate.position_name or '—'}",
         f"Подразделение: {candidate.department or '—'}",
@@ -288,8 +253,8 @@ def describe_candidate(candidate: CandidateProfile, today: date | None = None) -
     if start:
         lines.append(
             f"Начало карьеры по анкете: {start.isoformat()} "
-            f"(общий интервал карьеры: "
-            f"{career_span_years(candidate.experience, today)} лет)"
+            f"(общий трудовой стаж: "
+            f"{sum([exp.seniority for exp in candidate.experience])} лет)"
         )
     lines.append(
         "Текущее место работы по флагу hasJob: "

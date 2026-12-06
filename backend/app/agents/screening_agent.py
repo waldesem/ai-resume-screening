@@ -9,13 +9,10 @@ from app.agents.contradiction_agent import analyze_contradictions
 from app.agents.fitting_agent import default_fit, evaluate_fit
 from app.model.client import LLMError, get_model
 from app.schema.schemas import CandidateProfile
-from app.tools.checks import run_rule_checks, sort_findings
-from app.tools.utils import (
-    age_on,
-    career_span_years,
-    earliest_experience_start,
-    parse_date,
-)
+from app.tools.checks import run_rule_checks
+from app.tools.utils import career_span_years, earliest_experience_start
+
+_SEVERITY_RANK = {"high": 0, "medium": 1, "low": 2}
 
 _VERDICT_TEXT = {
     "suitable": "опыт и профиль соответствуют целевой должности",
@@ -23,6 +20,11 @@ _VERDICT_TEXT = {
     "not_suitable": "опыт не соответствует целевой должности",
     "unknown": "соответствие должности не оценено",
 }
+
+
+def _sort_findings(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Сортирует находки по убыванию важности."""
+    return sorted(items, key=lambda item: _SEVERITY_RANK.get(item.get("severity"), 3))
 
 
 def _severity_counts(items: list[dict[str, Any]]) -> dict[str, int]:
@@ -65,13 +67,12 @@ def _build_recommendation(fit: dict[str, Any], counts: dict[str, int]) -> str:
 
 
 def _candidate_facts(candidate: CandidateProfile, today: date) -> dict[str, Any]:
-    birth = parse_date(candidate.birthday)
     career_start = earliest_experience_start(candidate.experience)
     return {
         "full_name": candidate.full_name,
         "position_name": candidate.position_name,
         "department": candidate.department,
-        "age": age_on(birth, today) if birth else None,
+        "age": candidate.age,
         "career_start": career_start.isoformat() if career_start else None,
         "career_span_years": career_span_years(candidate.experience, today),
         "has_job": candidate.has_job,
@@ -89,11 +90,11 @@ async def screen_candidate(candidate: CandidateProfile) -> dict[str, Any]:
 
     llm_result: dict[str, Any] = {"items": [], "summary": ""}
     try:
-        llm_result = await analyze_contradictions(candidate, rule_items, today)
+        llm_result = await analyze_contradictions(candidate, rule_items)
     except LLMError as exc:
         errors.append({"stage": "contradictions", "message": str(exc)})
 
-    all_items = sort_findings(rule_items + list(llm_result.get("items") or []))
+    all_items = _sort_findings(rule_items + list(llm_result.get("items") or []))
     counts = _severity_counts(all_items)
 
     try:
@@ -103,7 +104,7 @@ async def screen_candidate(candidate: CandidateProfile) -> dict[str, Any]:
         fit = default_fit()
 
     return {
-        "generated_at": datetime.now().isoformat(timespec="seconds"),
+        "generated_at": datetime.now().isoformat(timespec="minutes"),
         "model": get_model(),
         "candidate": _candidate_facts(candidate, today),
         "contradictions": {

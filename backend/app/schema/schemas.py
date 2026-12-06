@@ -1,15 +1,11 @@
-"""Pydantic-модели анкеты кандидата и запроса на проверку.
-
-В Python имена полей записаны в snake_case, во входном JSON — в camelCase.
-Поддерживаются оба варианта записи, лишние поля не отбрасываются
-(``extra="allow"``), чтобы расширение анкеты не ломало приём данных.
-"""
+"""Pydantic-модели анкеты кандидата и запроса на проверку."""
 
 from __future__ import annotations
 
+from datetime import date, datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, computed_field
 
 
 class _BaseModel(BaseModel):
@@ -51,9 +47,9 @@ class EducationEntry(_BaseModel):
 class ExperienceEntry(_BaseModel):
     """Запись об опыте работы."""
 
-    begin_date: str = Field(alias="beginDate", description="Дата начала работы")
-    end_date: str | None = Field(
-        default="", alias="endDate", description="Дата окончания работы"
+    begin_date: date = Field(alias="beginDate", description="Дата начала работы")
+    end_date: date | None = Field(
+        default=None, alias="endDate", description="Дата окончания работы"
     )
     current_job: bool = Field(
         default=False, alias="currentJob", description="Текущая работа"
@@ -63,15 +59,23 @@ class ExperienceEntry(_BaseModel):
     activity_type: str | None = Field(
         default="", alias="activityType", description="Сфера деятельности"
     )
-    position: str | None = Field(default="", description="Должность")
+    position: str = Field(default="", description="Должность")
     possibility_contact_employer: bool = Field(
         default=True,
         alias="possibilityContactEmployer",
         description="Возможность контакта с работодателем",
     )
-    reason: str | None = Field(
+    reason: str = Field(
         default="", alias="fireReason", description="Причина увольнения"
     )
+
+    @computed_field
+    @property
+    def seniority(self):
+        """Стаж работы"""
+        end = self.end_date if self.end_date else datetime.now().date()
+        days = (end - self.begin_date).days
+        return round(days / 365.25, 1)
 
 
 class OrganizationEntry(_BaseModel):
@@ -87,17 +91,15 @@ class OrganizationEntry(_BaseModel):
 class CandidateProfile(_BaseModel):
     """Анкета кандидата в том виде, в котором она приходит в JSON."""
 
-    position_name: str = Field(
-        default="", alias="positionName", description="Название должности"
-    )
-    department: str | None = Field(default=None, description="Название подразделения")
+    position_name: str = Field(alias="positionName", description="Название должности")
+    department: str | None = Field(default="", description="Название подразделения")
     last_name: str = Field(alias="lastName", description="Фамилия")
     first_name: str = Field(alias="firstName", description="Имя")
     mid_name: str | None = Field(default="", alias="midName", description="Отчество")
     has_name_changed: bool = Field(
         default=False, alias="hasNameChanged", description="Изменение имени"
     )
-    birthday: str = Field(description="Дата рождения")
+    birthday: date = Field(description="Дата рождения")
     birthplace: str | None = Field(default="", description="Место рождения")
     citizen: str | None = Field(default="", description="Гражданство")
     has_additional_citizenship: bool = Field(
@@ -129,8 +131,8 @@ class CandidateProfile(_BaseModel):
         default="", alias="passportSerial", description="Серия паспорта"
     )
     passport_number: str = Field(alias="passportNumber", description="Номер паспорта")
-    passport_issue_date: str | None = Field(
-        default="", alias="passportIssueDate", description="Дата выдачи паспорта"
+    passport_issue_date: date = Field(
+        alias="passportIssueDate", description="Дата выдачи паспорта"
     )
     passport_issued_by: str | None = Field(
         default="", alias="passportIssuedBy", description="Кем выдан паспорт"
@@ -154,10 +156,16 @@ class CandidateProfile(_BaseModel):
         default_factory=list, description="Участие в коммерческих организациях"
     )
 
+    @computed_field
     @property
     def full_name(self) -> str:
         parts = [self.last_name, self.first_name, self.mid_name]
-        return " ".join(part for part in parts if part).strip()
+        return " ".join(part for part in parts if part).strip().title()
+
+    @computed_field
+    @property
+    def age(self) -> int:
+        return int((datetime.now().date() - self.birthday).days / 365.25)
 
 
 class ScreeningRequest(_BaseModel):

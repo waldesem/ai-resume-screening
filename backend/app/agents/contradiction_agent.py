@@ -15,19 +15,14 @@ from app.tools.utils import describe_candidate
 
 
 async def analyze_contradictions(
-    candidate: CandidateProfile,
-    rule_findings: list[dict[str, Any]] | None = None,
-    today: date | None = None,
+    candidate: CandidateProfile, rule_findings: list[dict[str, Any]]
 ) -> dict[str, Any]:
     """Ищет смысловые противоречия, которые не ловятся формальными правилами."""
-    today = today or date.today()
-    findings = rule_findings or []
-
     prompt = CONTRADICTION_ANALYSIS.format(
-        rule_findings=json.dumps(findings, ensure_ascii=False, indent=2)
-        if findings
+        rule_findings=json.dumps(rule_findings, ensure_ascii=False, indent=2)
+        if rule_findings
         else "[]",
-        candidate_summary=describe_candidate(candidate, today),
+        candidate_summary=describe_candidate(candidate, date.today()),
         candidate_json=candidate.model_dump_json(by_alias=True),
         candidate_schema=json.dumps(
             CandidateProfile.model_json_schema(),
