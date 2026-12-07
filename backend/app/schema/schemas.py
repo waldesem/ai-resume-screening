@@ -5,11 +5,26 @@ from __future__ import annotations
 from datetime import date, datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, computed_field
+from pydantic import (
+    AliasChoices,
+    BaseModel,
+    ConfigDict,
+    Field,
+    computed_field,
+    model_validator,
+)
 
 
 class _BaseModel(BaseModel):
+    """Базовая модель входных данных: лишние поля сохраняются."""
+
     model_config = ConfigDict(populate_by_name=True, extra="allow")
+
+
+class _ResponseModel(BaseModel):
+    """Базовая модель ответов LLM: лишние поля отбрасываются."""
+
+    model_config = ConfigDict(extra="ignore")
 
 
 class PrevNameEntry(_BaseModel):
@@ -72,17 +87,28 @@ class ExperienceEntry(_BaseModel):
     @computed_field
     @property
     def seniority(self) -> float:
-        """Стаж работы"""
+        """Стаж работы в годах."""
         end = self.end_date if self.end_date else datetime.now().date()
+        if end < self.begin_date:
+            return 0.0
         days = (end - self.begin_date).days
         return round(days / 365.25, 1)
+
+    @model_validator(mode="after")
+    def _validate_dates(self) -> ExperienceEntry:
+        """Дата окончания не может быть раньше даты начала."""
+        if self.end_date and self.end_date < self.begin_date:
+            raise ValueError("Дата окончания работы раньше даты начала")
+        return self
 
 
 class OrganizationEntry(_BaseModel):
     """Запись об организации, связанной с кандидатом."""
 
     view: str | None = Field(
-        default="", alias="activity", description="Вид организации"
+        default="",
+        validation_alias=AliasChoices("activityType", "activity"),
+        description="Вид организации",
     )
     organization: str = Field(alias="name", description="Название организации")
     inn: str | None = Field(default="", description="ИНН организации")
@@ -165,7 +191,12 @@ class CandidateProfile(_BaseModel):
     @computed_field
     @property
     def age(self) -> int:
-        return int((datetime.now().date() - self.birthday).days / 365.25)
+        """Возраст в полных годах на текущую дату."""
+        today = datetime.now().date()
+        years = today.year - self.birthday.year
+        if (today.month, today.day) < (self.birthday.month, self.birthday.day):
+            years -= 1
+        return max(years, 0)
 
 
 class ScreeningRequest(_BaseModel):
@@ -174,7 +205,7 @@ class ScreeningRequest(_BaseModel):
     candidate: CandidateProfile
 
 
-class Contradiction(_BaseModel):
+class Contradiction(_ResponseModel):
     """Противоречие."""
 
     severity: Literal["high", "medium", "low"]
@@ -182,7 +213,7 @@ class Contradiction(_BaseModel):
     description: str = Field(description="Подробное описание противоречия")
 
 
-class ContradictionRequest(_BaseModel):
+class ContradictionRequest(_ResponseModel):
     """Тело ответа на проверку анкеты."""
 
     contradictions: list[Contradiction] = Field(description="Список противоречий")
@@ -191,7 +222,7 @@ class ContradictionRequest(_BaseModel):
     )
 
 
-class RiscRequest(_BaseModel):
+class RiscRequest(_ResponseModel):
     """Тело ответа на проверку анкеты."""
 
     risk: Literal["high", "medium", "low", "unknown"] = Field(
@@ -205,7 +236,6 @@ class RiscRequest(_BaseModel):
         default_factory=list,
         description="Подробное описание результата риск-анализа",
     )
-    strengths: list[str] = Field(default_factory=list, description="Сильные стороны")
     confidence: Literal["high", "medium", "low"] = Field(
         default="low", description="Уровень достоверности"
     )

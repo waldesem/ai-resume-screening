@@ -44,7 +44,7 @@ ollama run hf.co/Qwen/Qwen3-8B-GGUF:Q4_K_M
 ollama serve
 ```
 
-### 2. Конируем репозиторий
+### 2. Клонируем репозиторий
 
 ```bash
 git clone https://github.com/waldesem/ai-resume-screening.git
@@ -95,7 +95,7 @@ uv run hypercorn app:app
 
 | Переменная     | Назначение                                         | По умолчанию                                  |
 | -------------- | -------------------------------------------------- | --------------------------------------------- |
-| `LLM`          | модель Ollama                                      | `Qwen3-8B-GGUF:Q4_K_M.2`                      |
+| `LLM`          | модель Ollama                                      | `hf.co/Qwen/Qwen3-8B-GGUF:Q4_K_M`             |
 | `PORT`         | порт сервера                                       | `5000`                                        |
 | `HOST`         | хост сервера                                       | `0.0.0.0`                                     |
 | `DEBUG`        | режим отладки                                      | `False`                                       |
@@ -107,7 +107,7 @@ uv run hypercorn app:app
 | Переменная           | Назначение                                             | По умолчанию            |
 | -------------------- | ------------------------------------------------------ | ----------------------- |
 | `VITE_API_BASE_URL`  | прямой адрес backend; пусто — same-origin / Vite proxy | пусто                   |
-| `VITE_BACKEND_PROXY` | куда Vite проксирует `/screening` и `/health`          | `http://localhost:8000` |
+| `VITE_BACKEND_PROXY` | куда Vite проксирует `/screening` и `/health`          | `http://localhost:5000` |
 
 ---
 
@@ -119,20 +119,21 @@ backend/
     ├── __init__.py                 # сервер Quart
     ├── agents/
     │   ├── contradiction_agent.py  # смысловые противоречия (LLM)
-    │   ├── fit_agent.py            # соответствие должности (LLM)
+    │   ├── fitting_agent.py        # соответствие должности (LLM)
     │   └── screening_agent.py      # оркестратор отчёта
-    ├── models/
-    |   ├── llm.py                  # обёртка Ollama
-    |   └── prompts.py              # промпты
+    ├── model/
+    │   ├── client.py               # обёртка Ollama
+    │   └── prompts.py              # промпты
     ├── schema/
-    |   └── schemas.py              # Pydantic-модели анкеты
+    │   └── schemas.py              # Pydantic-модели анкеты
     └── static/                     # файлы фронтенда после `bun run build`
 
 frontend/
 ├── src/
-│   ├── components/                 # компоненты Vue  
+│   ├── components/                 # компоненты Vue
 │   ├── utils/
 │   │   └── index.ts                # вспомогательные функции
+│   ├── api.ts                      # клиент HTTP API
 │   ├── types.ts
 │   ├── App.vue
 │   └── main.ts

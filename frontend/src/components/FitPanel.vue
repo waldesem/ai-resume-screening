@@ -23,10 +23,10 @@ const CONFIDENCE_LABELS: Record<string, string[]> = {
   low: ["низкая", "error"],
 };
 
-const confidence = computed(() =>
-  fit.value.confidence
-    ? CONFIDENCE_LABELS[fit.value.confidence]
-    : CONFIDENCE_LABELS.medium,
+const confidence = computed(
+  () =>
+    CONFIDENCE_LABELS[fit.value.confidence ?? "medium"] ??
+    CONFIDENCE_LABELS.medium,
 );
 </script>
 
@@ -65,7 +65,7 @@ const confidence = computed(() =>
       :title="fit.summary"
     >
       <ul class="text-secondary/90 text-sm ps-7">
-        <li v-for="item in fit.descriptions" :key="item" class="list-disc my-1">
+        <li v-for="item in fit.description" :key="item" class="list-disc my-1">
           {{ item }}
         </li>
       </ul>

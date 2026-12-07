@@ -40,7 +40,7 @@ export interface Fit {
   risk?: Risk | string;
   score?: number | null;
   summary?: string;
-  descriptions?: string[];
+  description?: string[];
   confidence?: string | null;
 }
 

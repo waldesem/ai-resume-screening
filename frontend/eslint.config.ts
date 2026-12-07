@@ -7,6 +7,9 @@ import nuxtUI from "@nuxt/ui/eslint";
 
 export default defineConfig([
   {
+    ignores: ["dist/**", "node_modules/**", "*.d.ts"],
+  },
+  {
     files: ["**/*.{js,mjs,cjs,ts,mts,cts,vue}"],
     plugins: { js },
     extends: ["js/recommended"],

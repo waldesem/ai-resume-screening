@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from datetime import datetime
 from typing import Any
 
@@ -11,6 +12,8 @@ from app.agents.contradiction_agent import analyze_contradictions
 from app.agents.fitting_agent import default_fit, evaluate_fit
 from app.model.client import LLMError, get_model
 from app.schema.schemas import CandidateProfile, ContradictionRequest
+
+logger = logging.getLogger(__name__)
 
 _SEVERITY_RANK = {"high": 0, "medium": 1, "low": 2}
 
@@ -33,7 +36,7 @@ def _severity_counts(llm_result: ContradictionRequest) -> dict[str, int]:
 
 def _build_recommendation(fit: dict[str, Any], counts: dict[str, int]) -> str:
     risk = fit.get("risk", "unknown")
-    parts = [f"Решение по  рискам: {_VERDICT_TEXT.get(risk, risk)}."]
+    parts = [f"Решение по рискам: {_VERDICT_TEXT.get(risk, risk)}."]
 
     if counts["high"]:
         parts.append(
@@ -62,7 +65,8 @@ def _build_recommendation(fit: dict[str, Any], counts: dict[str, int]) -> str:
 
 
 def _candidate_facts(candidate: CandidateProfile) -> dict[str, Any]:
-    career_start = min([exp.begin_date for exp in candidate.experience])
+    dates = [exp.begin_date for exp in candidate.experience]
+    career_start = min(dates, default=None)
     return {
         "full_name": candidate.full_name,
         "position_name": candidate.position_name,
@@ -79,27 +83,39 @@ def _candidate_facts(candidate: CandidateProfile) -> dict[str, Any]:
 
 async def screen_candidate(candidate: CandidateProfile) -> dict[str, Any]:
     """Полный цикл проверки анкеты и формирования отчёта."""
-    llm_result = None  # Инициализируем заранее
+    llm_result: ContradictionRequest | None = None
+    counts: dict[str, int] = {"high": 0, "medium": 0, "low": 0}
     errors: list[dict[str, str]] = []
+
     try:
         llm_result = await analyze_contradictions(candidate)
         counts = _severity_counts(llm_result)
     except (LLMError, ValidationError) as exc:
+        logger.warning("Не удалось проанализировать противоречия: %s", exc)
         errors.append({"stage": "contradictions", "message": str(exc)})
 
     try:
         fit = await evaluate_fit(candidate, llm_result)
     except LLMError as exc:
+        logger.warning("Не удалось оценить соответствие должности: %s", exc)
         errors.append({"stage": "fit", "message": str(exc)})
         fit = default_fit()
+
+    contradictions: dict[str, Any] = {
+        "counts": counts,
+        "items": (
+            [item.model_dump() for item in llm_result.contradictions]
+            if llm_result
+            else []
+        ),
+        "summary": llm_result.summary if llm_result else "",
+    }
 
     return {
         "generated_at": datetime.now().isoformat(timespec="minutes"),
         "model": get_model(),
         "candidate": _candidate_facts(candidate),
-        "contradictions": {"counts": counts or 0} | llm_result.model_dump()
-        if llm_result
-        else {},
+        "contradictions": contradictions,
         "fit": fit,
         "recommendation": _build_recommendation(fit, counts),
         "analysis_errors": errors,

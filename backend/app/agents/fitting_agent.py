@@ -13,9 +13,9 @@ from app.schema.schemas import CandidateProfile, ContradictionRequest, RiscReque
 
 _DEFAULT_FIT: dict[str, Any] = {
     "risk": "unknown",
-    "score": None,
+    "score": 0,
     "summary": "Риск-анализ не выполнен.",
-    "descriptions": [],
+    "description": [],
     "confidence": "low",
 }
 
@@ -31,13 +31,11 @@ async def evaluate_fit(
             ensure_ascii=False,
             indent=2,
         ),
-        contradictions_result=json.dumps(
-            llm_result.model_dump_json(by_alias=True),
-            ensure_ascii=False,
-            indent=2,
-        )
-        if llm_result
-        else "null",
+        contradictions_result=(
+            llm_result.model_dump_json(by_alias=True, indent=2)
+            if llm_result
+            else "null"
+        ),
         contradictions_schema=json.dumps(
             ContradictionRequest.model_json_schema(),
             ensure_ascii=False,
@@ -54,9 +52,9 @@ async def evaluate_fit(
     try:
         return RiscRequest.model_validate_json(raw.strip()).model_dump()
     except ValidationError:
-        return _DEFAULT_FIT
+        return dict(_DEFAULT_FIT)
 
 
 def default_fit() -> dict[str, Any]:
     """Заготовка результата, если LLM-оценка не удалась."""
-    return _DEFAULT_FIT
+    return dict(_DEFAULT_FIT)
