@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { defineAsyncComponent, ref, watch } from "vue";
-
 import { screenPerson } from "./api.ts";
 import type { StepperItem } from "@nuxt/ui";
 import type { ScreeningReport } from "./types";

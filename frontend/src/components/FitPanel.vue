@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, defineAsyncComponent } from "vue";
 import { confidenceLabel, verdictClass, verdictLabel } from "@/utils";
-import FitItem from "./FitItem.vue";
-import ReportNumber from "./ReportNum.vue";
 import type { Fit } from "@/types";
+
+const FitItem = defineAsyncComponent(() => import("./FitItem.vue"));
+const ReportNumber = defineAsyncComponent(() => import("./ReportNum.vue"));
 
 const props = defineProps<{ fit: Fit }>();
 
@@ -22,7 +23,7 @@ const score = computed(() => {
   <div class="grid gap-3 pt-2">
     <ReportNumber num="2" label="Соответствие должности" />
 
-    <UPageGrid>
+    <div class="grid grid-cols-3 gap-3">
       <UCard variant="soft">
         <div class="font-semibold text-secondary pb-1">РЕШЕНИЕ</div>
         <UBadge
@@ -47,11 +48,12 @@ const score = computed(() => {
           {{ confidenceLabel(fit.confidence) }}
         </div>
       </UCard>
-    </UPageGrid>
+    </div>
 
     <UAlert v-if="fit.summary" color="info" :title="fit.summary" />
 
-    <UPageGrid
+    <div
+      class="grid grid-cols-2 gap-3"
       v-if="
         fit.relevant_experience_years != null ||
         fit.required_experience_years != null
@@ -69,18 +71,20 @@ const score = computed(() => {
           {{ fit.required_experience_years }}
         </div>
       </UCard>
-    </UPageGrid>
+    </div>
 
-    <UPageGrid>
+    <div class="grid grid-cols-2 gap-3">
       <UCard>
         <FitItem
           icon="i-lucide-rocket"
           label="Сильные стороны"
+          color="success"
           :items="fit.strengths ?? []"
         />
         <FitItem
           icon="i-lucide-thumbs-up"
           label="Совпавшие требования"
+          color="info"
           :items="fit.matched_requirements ?? []"
         />
       </UCard>
@@ -89,14 +93,16 @@ const score = computed(() => {
         <FitItem
           icon="i-lucide-triangle-alert"
           label="Пробелы / риски"
+          color="error"
           :items="fit.gaps ?? []"
         />
         <FitItem
           icon="i-lucide-ban"
           label="Несовпавшие требования"
+          color="warning"
           :items="fit.unmatched_requirements ?? []"
         />
       </UCard>
-    </UPageGrid>
+    </div>
   </div>
 </template>

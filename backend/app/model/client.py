@@ -6,7 +6,7 @@ import os
 
 from ollama import AsyncClient, RequestError, ResponseError
 
-DEFAULT_MODEL = "hf.co/Qwen/Qwen3-0.6B-GGUF:Q8_0"
+DEFAULT_LLM = "hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M"
 
 SYSTEM_PROMPT = """
     Ты — эксперт-аналитик HR-данных. Ты изучаешь анкеты кандидатов на работу в Банк.
@@ -24,7 +24,7 @@ class LLMError(ResponseError, RequestError):
 
 def get_model() -> str:
     """Возвращает имя используемой модели Ollama."""
-    return os.getenv("MODEL", DEFAULT_MODEL)
+    return os.getenv("LLM", DEFAULT_LLM)
 
 
 async def chat_json(prompt: str, *, temperature: float = 0.0) -> str:

@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, defineAsyncComponent } from "vue";
 import { severityClass, severityLabel } from "@/utils";
 import type { Contradictions } from "@/types";
-import ReportNumber from "./ReportNum.vue";
+
+const ReportNumber = defineAsyncComponent(() => import("./ReportNum.vue"));
 
 const props = defineProps<{ contradictions: Contradictions }>();
 
@@ -31,7 +32,7 @@ const severityCards = computed(() => [
   <div class="grid gap-3 pt-2">
     <ReportNumber num="1" label="Внутренние противоречия" />
 
-    <UPageGrid>
+    <div class="grid grid-cols-3 gap-3">
       <UAlert
         v-for="card in severityCards"
         :key="card.label"
@@ -39,7 +40,7 @@ const severityCards = computed(() => [
         :description="card.value.toString()"
         :title="card.label"
       />
-    </UPageGrid>
+    </div>
 
     <UAlert
       v-if="contradictions.summary"
@@ -48,7 +49,7 @@ const severityCards = computed(() => [
     />
 
     <UAlert
-      v-if="!contradictions.has_contradictions"
+      v-if="!contradictions.items?.length"
       icon="i-lucide-check-check"
       title="Формальных и смысловых противоречий не найдено."
       color="success"
@@ -57,7 +58,7 @@ const severityCards = computed(() => [
     <div v-else>
       <UCard
         v-for="(item, index) in contradictions.items"
-        :key="`${item.code ?? 'item'}-${index}`"
+        :key="index"
         :ui="{ header: 'border-none' }"
       >
         <template #header>
@@ -69,20 +70,11 @@ const severityCards = computed(() => [
             <div class="justify-self-start font-semibold">
               {{ item.title || "Противоречие" }}
             </div>
-            <UBadge
-              color="secondary"
-              variant="soft"
-              class="uppercase"
-              :label="item.source === 'llm' ? 'LLM' : 'правило'"
-            />
           </div>
         </template>
 
         <div v-if="item.description">
           {{ item.description }}
-        </div>
-        <div v-if="item.fields?.length" class="mt-2 text-xs text-secondary">
-          Поля: {{ item.fields.join(", ") }}
         </div>
       </UCard>
     </div>

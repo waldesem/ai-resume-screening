@@ -19,15 +19,11 @@ export interface ContradictionCounts {
 
 export interface ContradictionItem {
   severity?: Severity | string;
-  code?: string;
   title?: string;
   description?: string;
-  fields?: string[];
-  source?: "rule" | "llm" | string;
 }
 
 export interface Contradictions {
-  has_contradictions?: boolean;
   counts?: ContradictionCounts;
   items?: ContradictionItem[];
   summary?: string;
@@ -39,8 +35,7 @@ export interface CandidateFacts {
   department?: string;
   age?: number | null;
   career_start?: string | null;
-  career_span_years?: number | null;
-  has_job?: boolean;
+  total_seniority?: number | null;
   education_count?: number;
   experience_count?: number;
 }

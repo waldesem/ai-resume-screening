@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-from datetime import date
 from typing import Any
 
 from pydantic import ValidationError
@@ -11,18 +10,11 @@ from pydantic import ValidationError
 from app.model.client import chat_json
 from app.model.prompts import CONTRADICTION_ANALYSIS
 from app.schema.schemas import CandidateProfile, ContradictionRequest
-from app.tools.utils import describe_candidate
 
 
-async def analyze_contradictions(
-    candidate: CandidateProfile, rule_findings: list[dict[str, Any]]
-) -> dict[str, Any]:
+async def analyze_contradictions(candidate: CandidateProfile) -> dict[str, Any]:
     """Ищет смысловые противоречия, которые не ловятся формальными правилами."""
     prompt = CONTRADICTION_ANALYSIS.format(
-        rule_findings=json.dumps(rule_findings, ensure_ascii=False, indent=2)
-        if rule_findings
-        else "[]",
-        candidate_summary=describe_candidate(candidate, date.today()),
         candidate_json=candidate.model_dump_json(by_alias=True),
         candidate_schema=json.dumps(
             CandidateProfile.model_json_schema(),
@@ -35,25 +27,11 @@ async def analyze_contradictions(
             indent=2,
         ),
     )
-
+    # Выполняем запрос к LLM
     raws = await chat_json(prompt)
     try:
-        items: list[dict[str, Any]] = []
         data = ContradictionRequest.model_validate_json(raws.strip())
-        data_items = data.contradictions or []
-        if isinstance(data_items, list):
-            for index, di in enumerate(data_items):
-                item = di.model_dump()
-                code = str(item.get("code") or f"finding_{index}").strip()
-                if not code.startswith("llm_"):
-                    item["code"] = f"llm_{code}"
-                item["source"] = ("llm",)
-                if item is not None:
-                    items.append(item)
-        return {
-            "items": items,
-            "summary": data.summary or "",
-        }
+        return data.model_dump()
 
     except ValidationError:
         return {

@@ -71,7 +71,7 @@ class ExperienceEntry(_BaseModel):
 
     @computed_field
     @property
-    def seniority(self):
+    def seniority(self) -> float:
         """Стаж работы"""
         end = self.end_date if self.end_date else datetime.now().date()
         days = (end - self.begin_date).days
@@ -178,18 +178,14 @@ class Contradiction(_BaseModel):
     """Противоречие."""
 
     severity: Literal["high", "medium", "low"]
-    code: str = Field(description="Код противоречия")
     title: str = Field(description="Название противоречия")
-    description: str = Field(description="Описание противоречия")
-    fields: list[str] = Field(
-        default_factory=list, description="Поля, на которых есть противоречие"
-    )
+    description: str = Field(description="Подробное описание противоречия")
 
 
 class ContradictionRequest(_BaseModel):
     """Тело ответа на проверку анкеты."""
 
-    contradictions: list[Contradiction] = Field(description="Противоречия")
+    contradictions: list[Contradiction] = Field(description="Список противоречий")
     summary: str = Field(
         description="Краткое описание результата проверки в 2–4 предложениях"
     )
@@ -198,13 +194,13 @@ class ContradictionRequest(_BaseModel):
 class VerdictRequest(_BaseModel):
     """Тело ответа на проверку анкеты."""
 
-    verdict: Literal["suitable", "partially_suitable", "not_suitable"]
-    score: int | float = Field(default=0)
+    verdict: Literal["suitable", "partially_suitable", "not_suitable", "unknown"]
+    score: int | float = Field(default=0, description="Оценка соответствия")
     summary: str = Field(
         description="Краткое описание результата проверки в 2–4 предложениях"
     )
     strengths: list[str] = Field(default_factory=list, description="Сильные стороны")
-    gaps: list[str] = Field(default_factory=list, description="Пробелы")
+    gaps: list[str] = Field(default_factory=list, description="Слабые стороны")
     matched_requirements: list[str] = Field(
         default_factory=list, description="Требование, которое подтверждено опытом"
     )
@@ -212,9 +208,9 @@ class VerdictRequest(_BaseModel):
         default_factory=list, description="Требование, которое не подтверждено опытом"
     )
     relevant_experience_years: int | float | None = Field(
-        default=None, description="Количество лет опыта, которое является релевантным"
+        default=0, description="Количество лет опыта, которое является релевантным"
     )
     required_experience_years: int | float | None = Field(
-        default=None, description="Количество лет опыта, которое является обязательным"
+        default=0, description="Количество лет опыта, которое является обязательным"
     )
     confidence: Literal["high", "medium", "low"]

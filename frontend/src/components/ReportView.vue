@@ -29,7 +29,7 @@ const dataCard: CardFields<CandidateFacts>[] = [
   },
   {
     title: "Стаж по датам",
-    description: (row) => row.career_span_years?.toString() ?? "0",
+    description: (row) => row.total_seniority?.toString() ?? "0",
   },
   {
     title: "Образование",
