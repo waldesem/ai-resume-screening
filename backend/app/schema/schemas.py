@@ -191,26 +191,21 @@ class ContradictionRequest(_BaseModel):
     )
 
 
-class VerdictRequest(_BaseModel):
+class RiscRequest(_BaseModel):
     """Тело ответа на проверку анкеты."""
 
-    verdict: Literal["suitable", "partially_suitable", "not_suitable", "unknown"]
-    score: int | float = Field(default=0, description="Оценка соответствия")
+    risk: Literal["high", "medium", "low", "unknown"] = Field(
+        default="unknown", description="Уровень рисков"
+    )
+    score: int | float = Field(default=0, description="Оценка рисков")
     summary: str = Field(
-        description="Краткое описание результата проверки в 2–4 предложениях"
+        description="Краткое описание результата риск-анализа в 2–3 предложениях"
+    )
+    description: list[str] = Field(
+        default_factory=list,
+        description="Подробное описание результата риск-анализа",
     )
     strengths: list[str] = Field(default_factory=list, description="Сильные стороны")
-    gaps: list[str] = Field(default_factory=list, description="Слабые стороны")
-    matched_requirements: list[str] = Field(
-        default_factory=list, description="Требование, которое подтверждено опытом"
+    confidence: Literal["high", "medium", "low"] = Field(
+        default="low", description="Уровень достоверности"
     )
-    unmatched_requirements: list[str] = Field(
-        default_factory=list, description="Требование, которое не подтверждено опытом"
-    )
-    relevant_experience_years: int | float | None = Field(
-        default=0, description="Количество лет опыта, которое является релевантным"
-    )
-    required_experience_years: int | float | None = Field(
-        default=0, description="Количество лет опыта, которое является обязательным"
-    )
-    confidence: Literal["high", "medium", "low"]

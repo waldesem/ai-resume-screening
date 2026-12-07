@@ -3,30 +3,26 @@
 from __future__ import annotations
 
 import json
-from datetime import date
 from typing import Any
 
 from pydantic import ValidationError
 
 from app.model.client import chat_json
 from app.model.prompts import FIT_EVALUATION
-from app.schema.schemas import CandidateProfile, VerdictRequest
+from app.schema.schemas import CandidateProfile, ContradictionRequest, RiscRequest
 
 _DEFAULT_FIT: dict[str, Any] = {
-    "verdict": "unknown",
+    "risk": "unknown",
     "score": None,
-    "summary": "Оценка соответствия должности недоступна.",
-    "strengths": [],
-    "gaps": [],
-    "matched_requirements": [],
-    "unmatched_requirements": [],
-    "relevant_experience_years": None,
-    "required_experience_years": None,
+    "summary": "Риск-анализ не выполнен.",
+    "descriptions": [],
     "confidence": "low",
 }
 
 
-async def evaluate_fit(candidate: CandidateProfile, today: date) -> dict[str, Any]:
+async def evaluate_fit(
+    candidate: CandidateProfile, llm_result: ContradictionRequest | None
+) -> dict[str, Any]:
     """Оценивает соответствие профиля кандидата должности через LLM."""
     prompt = FIT_EVALUATION.format(
         candidate_json=candidate.model_dump_json(by_alias=True),
@@ -35,8 +31,20 @@ async def evaluate_fit(candidate: CandidateProfile, today: date) -> dict[str, An
             ensure_ascii=False,
             indent=2,
         ),
-        verdict_schema=json.dumps(
-            VerdictRequest.model_json_schema(),
+        contradictions_result=json.dumps(
+            llm_result.model_dump_json(by_alias=True),
+            ensure_ascii=False,
+            indent=2,
+        )
+        if llm_result
+        else "null",
+        contradictions_schema=json.dumps(
+            ContradictionRequest.model_json_schema(),
+            ensure_ascii=False,
+            indent=2,
+        ),
+        risk_schema=json.dumps(
+            RiscRequest.model_json_schema(),
             ensure_ascii=False,
             indent=2,
         ),
@@ -44,7 +52,7 @@ async def evaluate_fit(candidate: CandidateProfile, today: date) -> dict[str, An
 
     raw = await chat_json(prompt)
     try:
-        return VerdictRequest.model_validate_json(raw.strip()).model_dump()
+        return RiscRequest.model_validate_json(raw.strip()).model_dump()
     except ValidationError:
         return _DEFAULT_FIT
 

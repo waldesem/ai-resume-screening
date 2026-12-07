@@ -77,9 +77,9 @@ export function downloadJson(data: unknown, filename: string): void {
 }
 
 const VERDICT_LABELS: Record<string, string> = {
-  suitable: "Соответствует",
-  partially_suitable: "Частично соответствует",
-  not_suitable: "Не соответствует",
+  low: "Соответствует",
+  medium: "Частично соответствует",
+  high: "Не соответствует",
   unknown: "Не оценено",
 };
 
@@ -89,28 +89,22 @@ const SEVERITY_LABELS: Record<string, string> = {
   low: "Незначительно",
 };
 
-const CONFIDENCE_LABELS: Record<string, string> = {
-  high: "высокая",
-  medium: "средняя",
-  low: "низкая",
-};
-
-export function verdictLabel(verdict?: string | null): string {
-  if (!verdict) {
+export function riskLabel(risk?: string | null): string {
+  if (!risk) {
     return "—";
   }
-  return VERDICT_LABELS[verdict] ?? verdict;
+  return VERDICT_LABELS[risk] ?? risk;
 }
 
-export function verdictClass(
-  verdict?: string,
+export function riskClass(
+  risk?: string,
 ): "success" | "warning" | "error" | "secondary" {
-  switch (verdict) {
-    case "suitable":
+  switch (risk) {
+    case "low":
       return "success";
-    case "partially_suitable":
+    case "medium":
       return "warning";
-    case "not_suitable":
+    case "high":
       return "error";
     default:
       return "secondary";
@@ -135,11 +129,4 @@ export function severityClass(
     default:
       return "secondary";
   }
-}
-
-export function confidenceLabel(confidence?: string | null): string {
-  if (!confidence) {
-    return "—";
-  }
-  return CONFIDENCE_LABELS[confidence] ?? confidence;
 }

@@ -5,11 +5,7 @@ export interface CardFields<T> {
 
 export type Severity = "high" | "medium" | "low";
 
-export type Verdict =
-  | "suitable"
-  | "partially_suitable"
-  | "not_suitable"
-  | "unknown";
+export type Risk = "low" | "medium" | "high" | "unknown";
 
 export interface ContradictionCounts {
   high?: number;
@@ -41,15 +37,10 @@ export interface CandidateFacts {
 }
 
 export interface Fit {
-  verdict?: Verdict | string;
+  risk?: Risk | string;
   score?: number | null;
   summary?: string;
-  strengths?: string[];
-  gaps?: string[];
-  matched_requirements?: string[];
-  unmatched_requirements?: string[];
-  relevant_experience_years?: number | null;
-  required_experience_years?: number | null;
+  descriptions?: string[];
   confidence?: string | null;
 }
 

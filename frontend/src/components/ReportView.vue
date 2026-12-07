@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent } from "vue";
 import { useDateFormat } from "@vueuse/core";
-import { downloadJson, verdictClass } from "@/utils";
+import { downloadJson, riskClass } from "@/utils";
 import type { CandidateFacts, ScreeningReport, CardFields } from "@/types";
 
 const ContradictPanel = defineAsyncComponent(() => import("./ContraPanel.vue"));
@@ -28,7 +28,7 @@ const dataCard: CardFields<CandidateFacts>[] = [
     description: (row) => String(row.age ?? "—"),
   },
   {
-    title: "Стаж по датам",
+    title: "Стаж",
     description: (row) => row.total_seniority?.toString() ?? "0",
   },
   {
@@ -82,7 +82,7 @@ const dataCard: CardFields<CandidateFacts>[] = [
       <FitPanel :fit="report.fit ?? {}" />
 
       <ResultPanel
-        :color="verdictClass(report.fit?.verdict)"
+        :color="riskClass(report.fit?.risk)"
         :title="report.recommendation || '—'"
         :errors="report.analysis_errors ?? []"
       />

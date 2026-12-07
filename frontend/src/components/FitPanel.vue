@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent } from "vue";
-import { confidenceLabel, verdictClass, verdictLabel } from "@/utils";
+import { riskClass, riskLabel } from "@/utils";
 import type { Fit } from "@/types";
 
-const FitItem = defineAsyncComponent(() => import("./FitItem.vue"));
 const ReportNumber = defineAsyncComponent(() => import("./ReportNum.vue"));
 
 const props = defineProps<{ fit: Fit }>();
@@ -17,92 +16,59 @@ const score = computed(() => {
   }
   return Math.min(100, Math.max(0, value));
 });
+
+const CONFIDENCE_LABELS: Record<string, string[]> = {
+  high: ["высокая", "success"],
+  medium: ["средняя", "info"],
+  low: ["низкая", "error"],
+};
+
+const confidence = computed(() =>
+  fit.value.confidence
+    ? CONFIDENCE_LABELS[fit.value.confidence]
+    : CONFIDENCE_LABELS.medium,
+);
 </script>
 
 <template>
   <div class="grid gap-3 pt-2">
     <ReportNumber num="2" label="Соответствие должности" />
 
-    <div class="grid grid-cols-3 gap-3">
+    <div class="grid grid-cols-4 gap-3 text-center">
       <UCard variant="soft">
-        <div class="font-semibold text-secondary pb-1">РЕШЕНИЕ</div>
+        <div class="font-semibold text-secondary pb-3">РЕШЕНИЕ</div>
         <UBadge
-          :color="verdictClass(fit.verdict ?? 'unknown')"
-          :label="verdictLabel(fit.verdict ?? 'unknown')"
+          :color="riskClass(fit.risk ?? 'secondary')"
+          :label="riskLabel(fit.risk ?? 'unknown')"
           size="lg"
         />
       </UCard>
 
-      <UCard variant="soft">
+      <UCard variant="soft" class="col-span-2">
         <div class="font-semibold text-secondary">ШКАЛА СООТВЕТСТВИЯ</div>
         <UProgress
           :model-value="score"
-          :color="verdictClass(fit.verdict ?? 'unknown')"
+          :color="riskClass(fit.risk ?? 'unknown')"
           status
         />
       </UCard>
 
       <UCard variant="soft" class="text-secondary">
-        <div class="font-semibold pb-1">УВЕРЕННОСТЬ</div>
-        <div class="font-bold">
-          {{ confidenceLabel(fit.confidence) }}
-        </div>
+        <div class="font-semibold pb-3">УВЕРЕННОСТЬ</div>
+        <UBadge :color="confidence[1]" :label="confidence[0]" size="lg" />
       </UCard>
     </div>
 
-    <UAlert v-if="fit.summary" color="info" :title="fit.summary" />
-
-    <div
-      class="grid grid-cols-2 gap-3"
-      v-if="
-        fit.relevant_experience_years != null ||
-        fit.required_experience_years != null
-      "
+    <UAlert
+      v-if="fit.summary"
+      :color="riskClass(fit.risk ?? 'secondary')"
+      :title="fit.summary"
     >
-      <UCard variant="subtle" class="text-secondary">
-        <div class="font-semibold">Релевантный опыт</div>
-        <div class="font-bold">
-          {{ fit.relevant_experience_years }}
-        </div>
-      </UCard>
-      <UCard variant="subtle" class="text-secondary">
-        <div class="font-semibold">Требуется</div>
-        <div class="font-bold">
-          {{ fit.required_experience_years }}
-        </div>
-      </UCard>
-    </div>
-
-    <div class="grid grid-cols-2 gap-3">
-      <UCard>
-        <FitItem
-          icon="i-lucide-rocket"
-          label="Сильные стороны"
-          color="success"
-          :items="fit.strengths ?? []"
-        />
-        <FitItem
-          icon="i-lucide-thumbs-up"
-          label="Совпавшие требования"
-          color="info"
-          :items="fit.matched_requirements ?? []"
-        />
-      </UCard>
-
-      <UCard>
-        <FitItem
-          icon="i-lucide-triangle-alert"
-          label="Пробелы / риски"
-          color="error"
-          :items="fit.gaps ?? []"
-        />
-        <FitItem
-          icon="i-lucide-ban"
-          label="Несовпавшие требования"
-          color="warning"
-          :items="fit.unmatched_requirements ?? []"
-        />
-      </UCard>
-    </div>
+      <ul class="text-secondary/90 text-sm ps-7">
+        <li v-for="item in fit.descriptions" :key="item" class="list-disc my-1">
+          {{ item }}
+        </li>
+      </ul>
+    </UAlert>
   </div>
 </template>
