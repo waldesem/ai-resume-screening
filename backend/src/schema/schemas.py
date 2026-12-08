@@ -117,7 +117,7 @@ class OrganizationEntry(_BaseModel):
 class Profile(_BaseModel):
     """Анкета кандидата в том виде, в котором она приходит в JSON."""
 
-    statusDate: date = Field(description="Дата заполнения анкеты")
+    statusDate: datetime = Field(description="Дата заполнения анкеты")
     position_name: str = Field(alias="positionName", description="Название должности")
     department: str | None = Field(default="", description="Название подразделения")
     last_name: str = Field(alias="lastName", description="Фамилия")
@@ -205,7 +205,8 @@ class Checks(BaseModel):
     """Схема списка результатов анализа внутренних противоречий."""
 
     contradictions: list[Check] = Field(
-        description="Список противоречий. [], если противоречий нет"
+        default_factory=list,
+        description="Список противоречий. [], если противоречий нет",
     )
     summary: str = Field(description="Синопсис списка противоречий в 2–4 предложениях")
 
@@ -215,7 +216,7 @@ class Risk(BaseModel):
 
     title: str = Field(description="Краткое название риска")
     description: str = Field(description="Подробное описание результата риск-анализа.")
-    risk: Literal["high", "medium", "low"] = Field(
+    level: Literal["high", "medium", "low"] = Field(
         default="low",
         description="Уровень риска: Уровень риска: high — критический стоп-фактор, medium — требует проверки на интервью, low — незначительный",
     )
@@ -225,7 +226,7 @@ class Risks(BaseModel):
     """Схема списка результатов риск-анализа."""
 
     risks: list[Risk] = Field(
-        description="Список рисков, [], если рисков не обнаружено"
+        default_factory=list, description="Список рисков, [], если рисков не обнаружено"
     )
     summary: str = Field(
         description="Синопсис результатов риск-анализа в 2–4 предложениях"
@@ -242,12 +243,20 @@ class Risks(BaseModel):
     )
 
 
+class PersonData(BaseModel):
+    """Данные проверяемого."""
+
+    fullname: str
+    position: str
+    department: str | None
+
+
 class ScreenReport(BaseModel):
     """Схема результатов проверки анкеты кандидата."""
 
     generated_at: date
     model: str
-    candidate: Profile
-    checks: Checks | None
-    risks: Risks | None
+    candidate: PersonData
+    checks: Checks
+    risks: Risks
     error: str | None

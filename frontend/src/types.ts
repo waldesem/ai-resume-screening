@@ -3,49 +3,43 @@ export interface CardFields<T> {
   description: (row: T) => string;
 }
 
-export type Severity = "high" | "medium" | "low";
+export type Level = "high" | "medium" | "low";
 
-export interface ContradictionAnalysis {
+export interface Contradiction {
   title: string;
   description: string;
-  severity: Severity;
+  severity: Level;
 }
 
 export interface Contradictions {
-  contradictions?: ContradictionAnalysis[];
+  contradictions: Contradiction[];
   summary: string;
 }
 
-export type Risk = "low" | "medium" | "high";
-
-export type Confidence = "high" | "medium" | "low";
-
-export interface RiskAnalysis {
-  risk: Risk | [];
-  score?: number | null;
+export interface Risk {
+  level: Level;
   title: string;
   description: string;
-  confidence?: string | null;
 }
 
 export interface Risks {
-  risks: RiskAnalysis[];
+  risks: Risk[];
   summary: string;
-  score?: number | null;
-  confidence: Confidence;
+  score: string | null;
+  confidence: Level;
 }
 
-export interface CandidateFacts {
-  fullName: string;
-  positionName: string;
+export interface PersonData {
+  fullname: string;
+  position: string;
   department?: string;
 }
 
 export interface ScreeningReport {
-  generated_at: string;
-  model: string;
-  candidate: CandidateFacts;
+  generated_at?: string;
+  model?: string;
+  candidate?: PersonData;
   contradictions?: Contradictions;
-  risks: Risks;
-  error: string;
+  risks?: Risks;
+  error?: string;
 }

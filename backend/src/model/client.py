@@ -46,7 +46,7 @@ async def chat_json(prompt: str, *, schema: str = "contradiction") -> str:
         else Risks.model_json_schema()
     )
 
-    temperature = 0.2 if schema == "contradiction" else 0.4
+    temperature = 0.1 if schema == "contradiction" else 0.3
 
     response = await client.chat(
         model=get_model(),

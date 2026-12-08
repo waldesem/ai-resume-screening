@@ -11,7 +11,7 @@ from pydantic import ValidationError
 from src.markitdown.markdown import to_markdown_from_pydantic
 from src.model.client import LLMError, chat_json, get_model
 from src.model.prompts import CONTRADICTION_CHECK, RISK_EVALUATION
-from src.schema.schemas import Checks, Profile, Risks, ScreenReport
+from src.schema.schemas import Checks, PersonData, Profile, Risks, ScreenReport
 
 logger = logging.getLogger(__name__)
 
@@ -37,17 +37,20 @@ async def evaluate_risks(candidate_md: str, checks_md: str) -> Risks:
 async def screen_candidate(data: dict[str, Any]) -> dict[str, Any]:
     """Полный цикл проверки анкеты и формирования отчёта."""
     try:
-        candidate = Profile(**data)
-
+        candidate = Profile.model_validate(data, extra="allow")
         candidate_md = to_markdown_from_pydantic(candidate)
         checks = await analyze_contradictions(candidate_md)
         checks_md = to_markdown_from_pydantic(checks)
         risks = await evaluate_risks(candidate_md, checks_md)
 
         screening_report = ScreenReport(
-            generated_at=datetime.now(),
+            generated_at=datetime.now().date(),
             model=get_model(),
-            candidate=candidate,
+            candidate=PersonData(
+                fullname=candidate.full_name,
+                position=candidate.position_name,
+                department=candidate.department or None,
+            ),
             checks=checks,
             risks=risks,
             error=None,
@@ -57,8 +60,8 @@ async def screen_candidate(data: dict[str, Any]) -> dict[str, Any]:
     except (*LLMError, ValidationError) as exc:
         logger.warning(exc)
         return {
-            "generated_at": datetime.now().date(),
-            "model": get_model(),
+            "generated_at": None,
+            "model": None,
             "candidate": None,
             "checks": None,
             "risks": None,
