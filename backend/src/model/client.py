@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import logging
 import os
 
 from ollama import AsyncClient, RequestError, ResponseError
 
-from app.schema.schemas import ContradictionRequest, RiscRequest
+from src.schema.schemas import Checks, Risks
 
 DEFAULT_LLM = "hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M"
 
@@ -19,9 +20,9 @@ SYSTEM_PROMPT = """
 
 client = AsyncClient()
 
+logger = logging.getLogger(__name__)
 
-class LLMError(Exception):
-    """Ошибка вызова локальной модели или разбора её ответа."""
+LLMError = (RequestError, ResponseError)
 
 
 def get_model() -> str:
@@ -40,20 +41,18 @@ async def chat_json(prompt: str, *, schema: str = "contradiction") -> str:
     ]
 
     format = (
-        ContradictionRequest.model_json_schema()
+        Checks.model_json_schema()
         if schema == "contradiction"
-        else RiscRequest.model_json_schema()
+        else Risks.model_json_schema()
     )
 
-    temperature = 0.0 if schema == "contradiction" else 0.1
+    temperature = 0.2 if schema == "contradiction" else 0.4
 
-    try:
-        response = await client.chat(
-            model=get_model(),
-            messages=messages,
-            format=format,
-            options={"temperature": temperature},
-        )
-        return (response.get("message") or {}).get("content", "")
-    except (ResponseError, RequestError) as exc:
-        raise LLMError(f"Не удалось вызвать модель Ollama: {exc}")
+    response = await client.chat(
+        model=get_model(),
+        messages=messages,
+        format=format,
+        options={"num_ctx": 8192, "temperature": temperature},
+        think=False,
+    )
+    return (response.get("message") or {}).get("content", "")

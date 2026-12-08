@@ -47,10 +47,5 @@ export interface ScreeningReport {
   candidate: CandidateFacts;
   contradictions?: Contradictions;
   risks: Risks;
-  analysis_errors?: AnalysisError[];
-}
-
-export interface AnalysisError {
-  stage?: string;
-  message?: string;
+  error: string;
 }

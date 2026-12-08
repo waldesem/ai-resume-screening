@@ -6,7 +6,7 @@ import os
 
 from quart import Quart, jsonify, request
 
-from app.agents.screen_agent import screen_candidate
+from src.model.agents import screen_candidate
 
 app = Quart(__name__, static_folder="static", static_url_path="/static")
 
@@ -24,9 +24,6 @@ async def send_static(path: str = "index.html"):
 async def screen_data():
     """Проверяет анкету кандидата и возвращает структурированный отчёт."""
     data = await request.get_json(silent=True)
-    if not isinstance(data, dict):
-        return jsonify({"error": "Ожидался JSON-объект с анкетой кандидата"}), 400
-
     report = await screen_candidate(data)
     return jsonify(report)
 

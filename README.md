@@ -82,7 +82,7 @@ bun run dev
 ```bash
 cd frontend
 bun run build
-uv run hypercorn app:app
+uv run hypercorn src:app
 ```
 
 ---
@@ -115,7 +115,7 @@ uv run hypercorn app:app
 
 ```bash
 backend/
-└── app/
+└── src/
     ├── __init__.py             # сервер Quart
     ├── agents/
     │   ├── check_agent.py      # смысловые противоречия (LLM)

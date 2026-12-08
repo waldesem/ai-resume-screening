@@ -114,9 +114,10 @@ class OrganizationEntry(_BaseModel):
     inn: str | None = Field(default="", description="ИНН организации")
 
 
-class CandidateProfile(_BaseModel):
+class Profile(_BaseModel):
     """Анкета кандидата в том виде, в котором она приходит в JSON."""
 
+    statusDate: date = Field(description="Дата заполнения анкеты")
     position_name: str = Field(alias="positionName", description="Название должности")
     department: str | None = Field(default="", description="Название подразделения")
     last_name: str = Field(alias="lastName", description="Фамилия")
@@ -181,7 +182,6 @@ class CandidateProfile(_BaseModel):
     organizations: list[OrganizationEntry] = Field(
         default_factory=list, description="Участие в коммерческих организациях"
     )
-    statusDate: date = Field(description="Дата заполнения анкеты")
 
     @computed_field
     @property
@@ -190,7 +190,7 @@ class CandidateProfile(_BaseModel):
         return " ".join(part for part in parts if part).strip().title()
 
 
-class Contradiction(BaseModel):
+class Check(BaseModel):
     """Схема результата анализа внутренних противоречия."""
 
     title: str = Field(description="Краткое название противоречия")
@@ -201,16 +201,16 @@ class Contradiction(BaseModel):
     )
 
 
-class ContradictionRequest(BaseModel):
+class Checks(BaseModel):
     """Схема списка результатов анализа внутренних противоречий."""
 
-    contradictions: list[Contradiction] = Field(
+    contradictions: list[Check] = Field(
         description="Список противоречий. [], если противоречий нет"
     )
     summary: str = Field(description="Синопсис списка противоречий в 2–4 предложениях")
 
 
-class Risc(BaseModel):
+class Risk(BaseModel):
     """Схема результатов риск-анализа."""
 
     title: str = Field(description="Краткое название риска")
@@ -221,10 +221,10 @@ class Risc(BaseModel):
     )
 
 
-class RiscRequest(BaseModel):
+class Risks(BaseModel):
     """Схема списка результатов риск-анализа."""
 
-    risks: list[Risc] = Field(
+    risks: list[Risk] = Field(
         description="Список рисков, [], если рисков не обнаружено"
     )
     summary: str = Field(
@@ -242,17 +242,12 @@ class RiscRequest(BaseModel):
     )
 
 
-class ScreeningReport(BaseModel):
+class ScreenReport(BaseModel):
     """Схема результатов проверки анкеты кандидата."""
 
     generated_at: date
     model: str
-    candidate: CandidateProfile
-    checks: ContradictionRequest | None
-    risks: RiscRequest | None
-    errors: list[AnalysisError] = []
-
-
-class AnalysisError(BaseModel):
-    stage: str
-    message: str
+    candidate: Profile
+    checks: Checks | None
+    risks: Risks | None
+    error: str | None

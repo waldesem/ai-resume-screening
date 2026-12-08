@@ -49,7 +49,7 @@ export default defineConfig(({ mode }) => {
     ],
     build: {
       emptyOutDir: true,
-      outDir: "../backend/app/static",
+      outDir: "../backend/src/static",
     },
     server: {
       port: 5173,
