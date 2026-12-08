@@ -24,10 +24,6 @@ function saveJson(): void {
 
 const dataCard: CardFields<CandidateFacts>[] = [
   {
-    title: "Возраст",
-    description: (row) => String(row.age ?? "—"),
-  },
-  {
     title: "Стаж",
     description: (row) => row.total_seniority?.toString() ?? "0",
   },
@@ -67,7 +63,7 @@ const dataCard: CardFields<CandidateFacts>[] = [
     </template>
 
     <div class="grid gap-3">
-      <div class="grid grid-cols-4 gap-3">
+      <div class="grid grid-cols-3 gap-3">
         <UCard
           v-for="(data, idx) in dataCard"
           :key="`${idx}-${data.title}`"

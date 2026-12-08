@@ -63,12 +63,7 @@ const confidence = computed(
       v-if="fit.summary"
       :color="riskClass(fit.risk ?? 'secondary')"
       :title="fit.summary"
-    >
-      <ul class="text-secondary/90 text-sm ps-7">
-        <li v-for="item in fit.description" :key="item" class="list-disc my-1">
-          {{ item }}
-        </li>
-      </ul>
-    </UAlert>
+      :description="fit.description"
+    />
   </div>
 </template>

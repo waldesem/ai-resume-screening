@@ -181,6 +181,7 @@ class CandidateProfile(_BaseModel):
     organizations: list[OrganizationEntry] = Field(
         default_factory=list, description="Участие в коммерческих организациях"
     )
+    statusDate: date = Field(description="Дата заполнения анкеты")
 
     @computed_field
     @property
@@ -188,54 +189,70 @@ class CandidateProfile(_BaseModel):
         parts = [self.last_name, self.first_name, self.mid_name]
         return " ".join(part for part in parts if part).strip().title()
 
-    @computed_field
-    @property
-    def age(self) -> int:
-        """Возраст в полных годах на текущую дату."""
-        today = datetime.now().date()
-        years = today.year - self.birthday.year
-        if (today.month, today.day) < (self.birthday.month, self.birthday.day):
-            years -= 1
-        return max(years, 0)
 
+class Contradiction(BaseModel):
+    """Схема результата анализа внутренних противоречия."""
 
-class ScreeningRequest(_BaseModel):
-    """Тело запроса на проверку анкеты."""
-
-    candidate: CandidateProfile
-
-
-class Contradiction(_ResponseModel):
-    """Противоречие."""
-
-    severity: Literal["high", "medium", "low"]
-    title: str = Field(description="Название противоречия")
+    title: str = Field(description="Краткое название противоречия")
     description: str = Field(description="Подробное описание противоречия")
+    severity: Literal["high", "medium", "low"] = Field(
+        default="low",
+        description="Уровень противоречия: Критичность: high — прямой обман или невозможные даты, medium — заметная нестыковка, low — мелкая неточность",
+    )
 
 
-class ContradictionRequest(_ResponseModel):
-    """Тело ответа на проверку анкеты."""
+class ContradictionRequest(BaseModel):
+    """Схема списка результатов анализа внутренних противоречий."""
 
-    contradictions: list[Contradiction] = Field(description="Список противоречий")
+    contradictions: list[Contradiction] = Field(
+        description="Список противоречий. [], если противоречий нет"
+    )
+    summary: str = Field(description="Синопсис списка противоречий в 2–4 предложениях")
+
+
+class Risc(BaseModel):
+    """Схема результатов риск-анализа."""
+
+    title: str = Field(description="Краткое название риска")
+    description: str = Field(description="Подробное описание результата риск-анализа.")
+    risk: Literal["high", "medium", "low"] = Field(
+        default="low",
+        description="Уровень риска: Уровень риска: high — критический стоп-фактор, medium — требует проверки на интервью, low — незначительный",
+    )
+
+
+class RiscRequest(BaseModel):
+    """Схема списка результатов риск-анализа."""
+
+    risks: list[Risc] = Field(
+        description="Список рисков, [], если рисков не обнаружено"
+    )
     summary: str = Field(
-        description="Краткое описание результата проверки в 2–4 предложениях"
+        description="Синопсис результатов риск-анализа в 2–4 предложениях"
     )
-
-
-class RiscRequest(_ResponseModel):
-    """Тело ответа на проверку анкеты."""
-
-    risk: Literal["high", "medium", "low", "unknown"] = Field(
-        default="unknown", description="Уровень рисков"
-    )
-    score: int | float = Field(default=0, description="Оценка рисков")
-    summary: str = Field(
-        description="Краткое описание результата риск-анализа в 2–3 предложениях"
-    )
-    description: list[str] = Field(
-        default_factory=list,
-        description="Подробное описание результата риск-анализа",
+    score: int | float = Field(
+        default=0,
+        ge=0,
+        le=100,
+        description="Оценка рисков строго от 0 (рисков нет) до 100 (максимальный риск)",
     )
     confidence: Literal["high", "medium", "low"] = Field(
-        default="low", description="Уровень достоверности"
+        default="low",
+        description="уверенность в оценке: high — есть прямые факты в анкете, medium — косвенные признаки, low — мало данных",
     )
+
+
+class ScreeningReport(BaseModel):
+    """Схема результатов проверки анкеты кандидата."""
+
+    generated_at: date
+    model: str
+    candidate: CandidateProfile
+    checks: ContradictionRequest | None
+    risks: RiscRequest | None
+    errors: list[AnalysisError] = []
+
+
+class AnalysisError(BaseModel):
+    stage: str
+    message: str
