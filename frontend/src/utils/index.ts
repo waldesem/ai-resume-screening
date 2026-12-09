@@ -56,7 +56,11 @@ export async function readCandidateFile(file: File): Promise<string> {
   throw new Error("Не удалось определить кодировку файла.");
 }
 
-function downloadBlob(content: BlobPart, filename: string, type: string): void {
+export function downloadBlob(
+  content: BlobPart,
+  filename: string,
+  type: string,
+): void {
   const blob = new Blob([content], { type });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
@@ -66,67 +70,4 @@ function downloadBlob(content: BlobPart, filename: string, type: string): void {
   link.click();
   link.remove();
   URL.revokeObjectURL(url);
-}
-
-export function downloadJson(data: unknown, filename: string): void {
-  downloadBlob(
-    JSON.stringify(data, null, 2),
-    filename,
-    "application/json;charset=utf-8",
-  );
-}
-
-const VERDICT_LABELS: Record<string, string> = {
-  low: "Соответствует",
-  medium: "Частично соответствует",
-  high: "Не соответствует",
-  unknown: "Не оценено",
-};
-
-const SEVERITY_LABELS: Record<string, string> = {
-  high: "Критично",
-  medium: "Средне",
-  low: "Незначительно",
-};
-
-export function riskLabel(risk?: string | null): string {
-  if (!risk) {
-    return "—";
-  }
-  return VERDICT_LABELS[risk] ?? risk;
-}
-
-export function riskClass(
-  risk?: string,
-): "success" | "warning" | "error" | "secondary" {
-  switch (risk) {
-    case "low":
-      return "success";
-    case "medium":
-      return "warning";
-    case "high":
-      return "error";
-    default:
-      return "secondary";
-  }
-}
-
-export function severityLabel(severity?: string | null): string {
-  if (!severity) {
-    return "—";
-  }
-  return SEVERITY_LABELS[severity] ?? severity;
-}
-
-export function severityClass(
-  severity?: string | null,
-): "error" | "warning" | "secondary" {
-  switch (severity) {
-    case "high":
-      return "error";
-    case "medium":
-      return "warning";
-    default:
-      return "secondary";
-  }
 }

@@ -1,23 +1,20 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent } from "vue";
-import { useDateFormat } from "@vueuse/core";
-import { downloadJson, riskClass } from "@/utils";
+import { downloadBlob } from "@/utils";
 import type { ScreeningReport } from "@/types";
 
-const ContradictPanel = defineAsyncComponent(() => import("./ContraPanel.vue"));
-const RiskPanel = defineAsyncComponent(() => import("./RiskPanel.vue"));
+const AnalyzeData = defineAsyncComponent(() => import("./AnalyzeData.vue"));
 
 const props = defineProps<{ report: ScreeningReport }>();
 
 const report = computed(() => props.report);
 
-const generatedAt = useDateFormat(
-  report.value.generated_at,
-  "YYYY-MM-DD (ddd)",
-);
-
 function saveJson(): void {
-  downloadJson(report.value, `report_${new Date().toISOString()}.json`);
+  downloadBlob(
+    JSON.stringify(report.value, null, 2),
+    `report_${new Date().toISOString()}.json`,
+    "application/json;charset=utf-8",
+  );
 }
 </script>
 
@@ -40,15 +37,15 @@ function saveJson(): void {
 
         <div class="text-sm text-secondary">
           <div>Модель: {{ report.model }}</div>
-          <div>Сформирован: {{ generatedAt }}</div>
+          <div>Сформирован: {{ report.generated_at }}</div>
         </div>
       </div>
     </template>
 
     <div class="grid gap-3">
-      <ContradictPanel :contradictions="report.contradictions ?? {}" />
+      <AnalyzeData :data="report.checks" header="Внутренние противоречия" />
 
-      <RiskPanel :risk="report.risks ?? {}" />
+      <AnalyzeData :data="report.risks" header="Риск-анализ" />
     </div>
     <template #footer>
       <UButton

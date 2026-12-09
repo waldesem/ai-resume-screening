@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from datetime import date, datetime
-from typing import Literal
 
 from pydantic import (
     AliasChoices,
@@ -191,55 +190,66 @@ class Profile(_BaseModel):
 
 
 class Check(BaseModel):
-    """Схема результата анализа внутренних противоречия."""
+    """Описание внутреннего противоречия."""
 
     title: str = Field(description="Краткое название противоречия")
     description: str = Field(description="Подробное описание противоречия")
-    severity: Literal["high", "medium", "low"] = Field(
-        default="low",
-        description="Уровень противоречия: Критичность: high — прямой обман или невозможные даты, medium — заметная нестыковка, low — мелкая неточность",
-    )
 
 
 class Checks(BaseModel):
-    """Схема списка результатов анализа внутренних противоречий."""
+    """Схема списка внутренних противоречий. Если противоречий нет - пустой список."""
 
-    contradictions: list[Check] = Field(
+    high: list[Check] = Field(
         default_factory=list,
-        description="Список противоречий. [], если противоречий нет",
+        description="Список критичных противоречий.",
     )
+    medium: list[Check] = Field(
+        default_factory=list,
+        description="Список некритичных противоречий.",
+    )
+    low: list[Check] = Field(
+        default_factory=list,
+        description="Список незначительных противоречий.",
+    )
+
+
+class CheckAnalysis(BaseModel):
+    """Схема результатов проверки внутренних противоречий."""
+
+    items: Checks = Field(description="Список внутренних противоречий")
     summary: str = Field(description="Синопсис списка противоречий в 2–4 предложениях")
 
 
 class Risk(BaseModel):
-    """Схема результатов риск-анализа."""
+    """Описание риска."""
 
     title: str = Field(description="Краткое название риска")
     description: str = Field(description="Подробное описание результата риск-анализа.")
-    level: Literal["high", "medium", "low"] = Field(
-        default="low",
-        description="Уровень риска: Уровень риска: high — критический стоп-фактор, medium — требует проверки на интервью, low — незначительный",
-    )
 
 
 class Risks(BaseModel):
-    """Схема списка результатов риск-анализа."""
+    """Схема списка рисков. Если рисков нет - пустой список."""
 
-    risks: list[Risk] = Field(
-        default_factory=list, description="Список рисков, [], если рисков не обнаружено"
+    high: list[Risk] = Field(
+        default_factory=list,
+        description="Список критичных рисков. ",
     )
+    medium: list[Risk] = Field(
+        default_factory=list,
+        description="Список некритичных рисков.",
+    )
+    low: list[Risk] = Field(
+        default_factory=list,
+        description="Список незначительных рисков.",
+    )
+
+
+class RiskAnalysis(BaseModel):
+    """Схема результатов риск-анализа."""
+
+    items: Risks = Field(description="Список результатов риск-анализа")
     summary: str = Field(
         description="Синопсис результатов риск-анализа в 2–4 предложениях"
-    )
-    score: int | float = Field(
-        default=0,
-        ge=0,
-        le=100,
-        description="Оценка рисков строго от 0 (рисков нет) до 100 (максимальный риск)",
-    )
-    confidence: Literal["high", "medium", "low"] = Field(
-        default="low",
-        description="уверенность в оценке: high — есть прямые факты в анкете, medium — косвенные признаки, low — мало данных",
     )
 
 
@@ -257,6 +267,6 @@ class ScreenReport(BaseModel):
     generated_at: date
     model: str
     candidate: PersonData
-    checks: Checks
-    risks: Risks
+    checks: CheckAnalysis
+    risks: RiskAnalysis
     error: str | None

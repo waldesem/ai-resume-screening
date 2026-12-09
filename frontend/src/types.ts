@@ -1,27 +1,33 @@
-export type Level = "high" | "medium" | "low";
-
-export interface Contradiction {
+interface Check {
   title: string;
   description: string;
-  severity: Level;
 }
 
-export interface Contradictions {
-  contradictions: Contradiction[];
+export interface Checks {
+  high: Check[];
+  medium: Check[];
+  low: Check[];
+}
+
+export interface CheckAnalysis {
+  items: Checks;
   summary: string;
 }
 
-export interface Risk {
-  level: Level;
+interface Risk {
   title: string;
   description: string;
 }
 
 export interface Risks {
-  risks: Risk[];
+  high: Risk[];
+  medium: Risk[];
+  low: Risk[];
+}
+
+export interface RiskAnalysis {
+  items: Risks;
   summary: string;
-  score: string;
-  confidence: Level;
 }
 
 export interface PersonData {
@@ -34,7 +40,7 @@ export interface ScreeningReport {
   generated_at: string;
   model: string;
   candidate: PersonData;
-  contradictions: Contradictions;
-  risks: Risks;
+  checks: CheckAnalysis;
+  risks: RiskAnalysis;
   error: string;
 }

@@ -1,39 +1,41 @@
-"""Оркестратор проверки анкеты."""
+"""Агентский модуль для проверки анкеты кандидата."""
 
 from __future__ import annotations
 
-import logging
 from datetime import datetime
 from typing import Any
 
 from src.markitdown.markdown import to_markdown_from_pydantic
 from src.model.client import chat_json, get_model
 from src.model.prompts import CONTRADICTION_CHECK, RISK_EVALUATION
-from src.schema.schemas import Checks, PersonData, Profile, Risks, ScreenReport
+from src.schema.schemas import (
+    CheckAnalysis,
+    PersonData,
+    Profile,
+    RiskAnalysis,
+    ScreenReport,
+)
 
-logger = logging.getLogger(__name__)
 
-
-async def analyze_contradictions(candidate_md: str) -> Checks:
-    """Ищет смысловые противоречия."""
+async def analyze_contradictions(candidate_md: str) -> CheckAnalysis:
+    """Агент по поиску противоречий в профиле кандидата."""
     prompt = CONTRADICTION_CHECK.format(candidate_md=candidate_md)
-    # Выполняем запрос к LLM
     content = await chat_json(prompt)
-    return Checks.model_validate_json(content)
+    return CheckAnalysis.model_validate_json(content)
 
 
-async def evaluate_risks(candidate_md: str, checks_md: str) -> Risks:
-    """Оценивает соответствие профиля кандидата должности через LLM."""
+async def evaluate_risks(candidate_md: str, checks_md: str) -> RiskAnalysis:
+    """Агент по оценке рисков кандидата."""
     prompt: str = RISK_EVALUATION.format(
         candidate_md=candidate_md,
         checks_md=checks_md,
     )
     content = await chat_json(prompt)
-    return Risks.model_validate_json(content)
+    return RiskAnalysis.model_validate_json(content)
 
 
 async def screen_candidate(data: dict[str, Any]) -> dict[str, Any]:
-    """Полный цикл проверки анкеты и формирования отчёта."""
+    """Оркестратор проверки анкеты."""
     candidate = Profile.model_validate(data, extra="allow")
     candidate_md = to_markdown_from_pydantic(candidate)
     checks = await analyze_contradictions(candidate_md)
