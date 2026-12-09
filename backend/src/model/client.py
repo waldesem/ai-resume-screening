@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 import os
 
-from ollama import AsyncClient, RequestError, ResponseError
+from ollama import AsyncClient
 
 from src.schema.schemas import Checks, Risks
 
@@ -21,8 +21,6 @@ SYSTEM_PROMPT = """
 client = AsyncClient()
 
 logger = logging.getLogger(__name__)
-
-LLMError = (RequestError, ResponseError)
 
 
 def get_model() -> str:

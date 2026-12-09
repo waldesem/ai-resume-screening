@@ -2,11 +2,10 @@
 import { computed, defineAsyncComponent } from "vue";
 import { useDateFormat } from "@vueuse/core";
 import { downloadJson, riskClass } from "@/utils";
-import type { CandidateFacts, ScreeningReport, CardFields } from "@/types";
+import type { ScreeningReport } from "@/types";
 
 const ContradictPanel = defineAsyncComponent(() => import("./ContraPanel.vue"));
-const FitPanel = defineAsyncComponent(() => import("./FitPanel.vue"));
-const ResultPanel = defineAsyncComponent(() => import("./ResultPanel.vue"));
+const RiskPanel = defineAsyncComponent(() => import("./RiskPanel.vue"));
 
 const props = defineProps<{ report: ScreeningReport }>();
 
@@ -18,24 +17,8 @@ const generatedAt = useDateFormat(
 );
 
 function saveJson(): void {
-  const stamp = useDateFormat(new Date(), "YYYY-MM-DD (ddd)");
-  downloadJson(report.value, `report_${stamp.value}.json`);
+  downloadJson(report.value, `report_${new Date().toISOString()}.json`);
 }
-
-const dataCard: CardFields<CandidateFacts>[] = [
-  {
-    title: "Стаж",
-    description: (row) => row.total_seniority?.toString() ?? "0",
-  },
-  {
-    title: "Образование",
-    description: (row) => String(row.education_count ?? 0),
-  },
-  {
-    title: "Мест работы",
-    description: (row) => String(row.experience_count ?? 0),
-  },
-];
 </script>
 
 <template>
@@ -45,17 +28,17 @@ const dataCard: CardFields<CandidateFacts>[] = [
         <div>
           <div class="text-primary font-semibold mb-1">ОТЧЕТ О ПРОВЕРКЕ</div>
           <div class="text-xl font-semibold my-1">
-            {{ report.candidate?.full_name || "Кандидат без имени" }}
+            {{ report.candidate.fullname || "Кандидат без имени" }}
           </div>
           <div class="text-secondary text-sm mt-1">
-            {{ report.candidate?.position_name || "Должность не указана" }}
+            {{ report.candidate.position || "Должность не указана" }}
             <span v-if="report.candidate?.department">
               · {{ report.candidate?.department }}
             </span>
           </div>
         </div>
 
-        <div v-if="report" class="text-sm text-secondary">
+        <div class="text-sm text-secondary">
           <div>Модель: {{ report.model }}</div>
           <div>Сформирован: {{ generatedAt }}</div>
         </div>
@@ -63,26 +46,11 @@ const dataCard: CardFields<CandidateFacts>[] = [
     </template>
 
     <div class="grid gap-3">
-      <div class="grid grid-cols-3 gap-3">
-        <UCard
-          v-for="(data, idx) in dataCard"
-          :key="`${idx}-${data.title}`"
-          variant="subtle"
-          :title="data.title"
-          :description="data.description(report.candidate ?? {})"
-        />
-      </div>
-
       <ContradictPanel :contradictions="report.contradictions ?? {}" />
 
-      <FitPanel :fit="report.fit ?? {}" />
-
-      <ResultPanel
-        :color="riskClass(report.fit?.risk)"
-        :title="report.recommendation || '—'"
-        :errors="report.analysis_errors ?? []"
-      />
-
+      <RiskPanel :risk="report.risks ?? {}" />
+    </div>
+    <template #footer>
       <UButton
         v-if="report"
         class="no-print"
@@ -92,6 +60,6 @@ const dataCard: CardFields<CandidateFacts>[] = [
         block
         @click="saveJson"
       />
-    </div>
+    </template>
   </UCard>
 </template>

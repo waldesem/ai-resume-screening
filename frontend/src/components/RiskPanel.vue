@@ -5,7 +5,7 @@ import type { Fit } from "@/types";
 
 const ReportNumber = defineAsyncComponent(() => import("./ReportNum.vue"));
 
-const props = defineProps<{ fit: Fit }>();
+const props = defineProps<{ risk: Fit }>();
 
 const fit = computed(() => props.fit);
 

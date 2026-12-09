@@ -1,8 +1,3 @@
-export interface CardFields<T> {
-  title: string;
-  description: (row: T) => string;
-}
-
 export type Level = "high" | "medium" | "low";
 
 export interface Contradiction {
@@ -25,7 +20,7 @@ export interface Risk {
 export interface Risks {
   risks: Risk[];
   summary: string;
-  score: string | null;
+  score: string;
   confidence: Level;
 }
 
@@ -36,10 +31,10 @@ export interface PersonData {
 }
 
 export interface ScreeningReport {
-  generated_at?: string;
-  model?: string;
-  candidate?: PersonData;
-  contradictions?: Contradictions;
-  risks?: Risks;
-  error?: string;
+  generated_at: string;
+  model: string;
+  candidate: PersonData;
+  contradictions: Contradictions;
+  risks: Risks;
+  error: string;
 }

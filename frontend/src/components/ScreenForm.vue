@@ -17,7 +17,7 @@ watch(file, async (newValue) => {
       const text = await readCandidateFile(newValue);
       emit("update", text);
     } catch (error) {
-      onFormError((error as Error).message);
+      emit("error", (error as Error).name, (error as Error).message);
     }
   }
 });
@@ -27,12 +27,8 @@ function submit() {
     const parsed = parseCandidate(candidate);
     emit("submit", parsed);
   } catch (error) {
-    onFormError((error as Error).message);
+    emit("error", (error as Error).name, (error as Error).message);
   }
-}
-
-function onFormError(message: string): void {
-  emit("error", message);
 }
 </script>
 

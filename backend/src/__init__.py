@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import os
 
+from ollama import RequestError, ResponseError
+from pydantic import ValidationError
 from quart import Quart, jsonify, request
 
 from src.model.agents import screen_candidate
@@ -26,6 +28,19 @@ async def screen_data():
     data = await request.get_json(silent=True)
     report = await screen_candidate(data)
     return jsonify(report)
+
+
+@app.errorhandler(ValidationError)
+def handle_validation_error(exc):
+    app.logger.warning("Validation error: %s", exc)
+    return jsonify({"error": "Invalid request", "details": str(exc)}), 400
+
+
+@app.errorhandler(RequestError)
+@app.errorhandler(ResponseError)
+def handle_llm_error(exc):
+    app.logger.error("LLM error: %s", exc)
+    return jsonify({"error": "External service failed"}), 503
 
 
 def run() -> None:

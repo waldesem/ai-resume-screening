@@ -46,22 +46,6 @@ const items: StepperItem[] = [
   },
 ];
 
-async function readError(response: Response): Promise<string> {
-  try {
-    const body = (await response.json()) as {
-      error?: string;
-      details?: unknown;
-    };
-    const details =
-      typeof body.details === "string" && body.details
-        ? `: ${body.details}`
-        : "";
-    return `${body.error ?? response.statusText}${details}`;
-  } catch {
-    return response.statusText;
-  }
-}
-
 async function onSubmit(candidate: unknown) {
   activity.value = "analyze";
   report.value = null;
@@ -71,19 +55,28 @@ async function onSubmit(candidate: unknown) {
       activity.value = "report";
       report.value = (await response.json()) as ScreeningReport;
     } else {
-      onError(await readError(response));
+      const { error, details } = (await response.json()) as {
+        error?: string;
+        details?: string;
+      };
+      onError(error, details);
     }
   } catch (err) {
-    onError(err instanceof Error ? err.message : String(err));
+    if (err instanceof Error) onError(err.name, err.message);
+    else onError("Ошибка", String(err));
   }
 }
 
-function onError(error: string) {
+function onError(
+  title: string = "Ошибка",
+  description: string = "Что-то пошло не так",
+  color: string = "error",
+) {
   activity.value = "error";
   alert.value = {
-    title: "Ошибка",
-    description: error,
-    color: "error",
+    title: title,
+    description: description,
+    color: color,
   };
 }
 </script>
