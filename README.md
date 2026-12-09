@@ -62,7 +62,7 @@ source .venv/bin/activate # .venv/bin/Activate.ps1
 ### 4. Запуск backend
 
 ```bash
-uv run start
+uv run main.py 
 ```
 
 Backend доступен на **<http://localhost:5000>**.
@@ -82,7 +82,7 @@ bun run dev
 ```bash
 cd frontend
 bun run build
-uv run hypercorn src:app
+hypercorn main:app --reload 
 ```
 
 ---

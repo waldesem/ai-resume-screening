@@ -7,7 +7,7 @@ import os
 
 from ollama import AsyncClient
 
-from src.schema.schemas import Checks, Risks
+from src.schema.schemas import CheckAnalysis, RiskAnalysis
 
 DEFAULT_LLM = "hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M"
 
@@ -39,9 +39,9 @@ async def chat_json(prompt: str, *, schema: str = "contradiction") -> str:
     ]
 
     format = (
-        Checks.model_json_schema()
+        CheckAnalysis.model_json_schema()
         if schema == "contradiction"
-        else Risks.model_json_schema()
+        else RiskAnalysis.model_json_schema()
     )
 
     temperature = 0.1 if schema == "contradiction" else 0.3

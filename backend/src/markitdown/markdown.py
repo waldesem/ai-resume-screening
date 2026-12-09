@@ -46,6 +46,8 @@ def to_markdown_from_pydantic(obj: BaseModel, level: int = 2) -> str:
                 if isinstance(val, list):
                     lines.append(f"\n{'#' * min(current_level, 4)} {key}")
                     _render(val, current_level + 1)
+                elif isinstance(val, dict):
+                    _render(val, current_level)
                 else:
                     lines.append(
                         f"**{key}:** {val}"

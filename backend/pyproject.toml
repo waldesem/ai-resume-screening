@@ -13,12 +13,6 @@ dependencies = [
     "quart[dotenv]>=0.23.1",
 ]
 
-[project.scripts]
-start = "src:run"
-
-[tool.uv]
-package = true
-
 [tool.ruff]
 # Exclude a variety of commonly ignored directories.
 exclude = [
