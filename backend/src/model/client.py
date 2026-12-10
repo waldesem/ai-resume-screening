@@ -28,7 +28,7 @@ def get_model() -> str:
     return os.getenv("LLM", DEFAULT_LLM)
 
 
-async def chat_json(prompt: str, *, schema: str = "contradiction") -> str:
+async def chat_json(prompt: str, schema: str) -> str:
     """Отправляет промпт в Ollama и возвращает сырой JSON-ответ модели.
 
     Ответ возвращается строкой; разбор в Pydantic-модель выполняет вызывающий код.
@@ -40,11 +40,11 @@ async def chat_json(prompt: str, *, schema: str = "contradiction") -> str:
 
     format = (
         CheckAnalysis.model_json_schema()
-        if schema == "contradiction"
+        if schema == "checks"
         else RiskAnalysis.model_json_schema()
     )
 
-    temperature = 0.1 if schema == "contradiction" else 0.3
+    temperature = 0.1 if schema == "checks" else 0.3
 
     response = await client.chat(
         model=get_model(),

@@ -1,20 +1,14 @@
 <script setup lang="ts">
-import { computed, PropType, ref } from "vue";
-import type { ChartData } from "@nuxt/ui";
+import { computed, PropType } from "vue";
+import type { ProgressGroupItem } from "@nuxt/ui";
 import type { CheckAnalysis, RiskAnalysis } from "@/types";
 
 type Level = "high" | "medium" | "low";
 
 const Lables: Record<Level, string> = {
-  high: "Критично",
-  medium: "Средне",
-  low: "Незначительно",
-};
-
-const Colors: Record<Level, string> = {
-  high: "error",
-  medium: "warning",
-  low: "secondary",
+  high: "Критично:",
+  medium: "Среднее:",
+  low: "Незначительно:",
 };
 
 const { data, header } = defineProps({
@@ -28,50 +22,54 @@ const { data, header } = defineProps({
   },
 });
 
-const chart = ref<ChartData[]>([
-  { level: "high", value: data.items.high.length },
-  { level: "medium", value: data.items.medium.length },
-  { level: "low", value: data.items.low.length },
-]);
+const sum = computed(
+  () =>
+    data.items.high.length + data.items.medium.length + data.items.low.length,
+);
 
-const overallSeverity = computed(() => {
-  if (data.items.high.length > 0) return "error";
-  if (data.items.medium.length > 0) return "warning";
-  return "secondary";
-});
+const countPercent = (value: number) =>
+  Math.floor((value ? value / sum.value : 0) * 100);
+
+const chart = computed<ProgressGroupItem[]>(() => [
+  {
+    label: "high",
+    value: countPercent(data.items.high.length),
+    color: "error",
+  },
+  {
+    label: "medium",
+    value: countPercent(data.items.medium.length),
+    color: "info",
+  },
+  {
+    label: "low",
+    value: countPercent(data.items.low.length),
+    color: "secondary",
+  },
+]);
 </script>
 
 <template>
-  <div class="grid gap-3 pt-2">
+  <div class="grid gap-y-3 pt-2">
     <div class="text-xl font-semibold">{{ header }}</div>
 
-    <UAlert :title="data.summary" :color="overallSeverity" />
+    <div v-if="sum" class="flex justify-center my-2">
+      <UProgressGroup :items="chart" size="lg" status class="w-96">
+        <template #item-trailing="{ percent }"> {{ percent }}% </template>
+      </UProgressGroup>
+    </div>
 
-    <UChart
-      type="donut"
-      :data="chart"
-      :colors="['error', 'warning', 'secondary']"
-      index="level"
-      :categories="['value']"
-      legend
-    />
-
-    <UCard
-      v-for="(value, key, index) in data.items"
-      :key="index"
-      :ui="{ header: 'border-none' }"
-    >
-      <template #header>
-        <UBadge :label="Lables[key]" :color="Colors[key]" />
-      </template>
-
-      <div v-for="(val, idx) in value" :key="idx">
-        <UAlert
-          :title="val.title"
-          :description="val.description"
-          :color="Colors[key]"
-        />
+    <template v-for="(value, key, index) in data.items" :key="index">
+      <div v-if="value.length" class="font-semibold">
+        {{ Lables[key] }}
       </div>
-    </UCard>
+      <ul
+        v-for="(val, idx) in value"
+        :key="idx"
+        class="list-inside list-disc text-sm"
+      >
+        <li>{{ `${val.title}: ${val.description}` }}</li>
+      </ul>
+    </template>
   </div>
 </template>

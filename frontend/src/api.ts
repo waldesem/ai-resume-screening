@@ -15,7 +15,7 @@ export async function screenPerson(candidate: unknown): Promise<Response> {
         "Content-Type": "application/json",
         Accept: "application/json",
       },
-      body: JSON.stringify({ candidate }),
+      body: JSON.stringify(candidate),
       signal: controller.signal,
     });
   } finally {

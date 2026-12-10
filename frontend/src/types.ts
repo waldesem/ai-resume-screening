@@ -11,7 +11,6 @@ export interface Checks {
 
 export interface CheckAnalysis {
   items: Checks;
-  summary: string;
 }
 
 interface Risk {
@@ -42,5 +41,4 @@ export interface ScreeningReport {
   candidate: PersonData;
   checks: CheckAnalysis;
   risks: RiskAnalysis;
-  error: string;
 }

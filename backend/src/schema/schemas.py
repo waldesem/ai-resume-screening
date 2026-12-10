@@ -14,19 +14,13 @@ from pydantic import (
 )
 
 
-class _BaseModel(BaseModel):
-    """Базовая модель входных данных: лишние поля сохраняются."""
-
-    model_config = ConfigDict(populate_by_name=True, extra="allow")
-
-
 class _ResponseModel(BaseModel):
     """Базовая модель ответов LLM: лишние поля отбрасываются."""
 
     model_config = ConfigDict(extra="ignore")
 
 
-class PrevNameEntry(_BaseModel):
+class PrevNameEntry(BaseModel):
     """Запись об  изменении имени."""
 
     surname: str | None = Field(
@@ -42,7 +36,7 @@ class PrevNameEntry(_BaseModel):
     reason: str | None = Field(default="", description="Причина изменения")
 
 
-class EducationEntry(_BaseModel):
+class EducationEntry(BaseModel):
     """Запись об образовании."""
 
     education_type: str = Field(alias="educationType", description="Тип образования")
@@ -58,7 +52,7 @@ class EducationEntry(_BaseModel):
     specialty: str = Field(default="", description="Специальность")
 
 
-class ExperienceEntry(_BaseModel):
+class ExperienceEntry(BaseModel):
     """Запись об опыте работы."""
 
     begin_date: date = Field(alias="beginDate", description="Дата начала работы")
@@ -101,7 +95,7 @@ class ExperienceEntry(_BaseModel):
         return self
 
 
-class OrganizationEntry(_BaseModel):
+class OrganizationEntry(BaseModel):
     """Запись об организации, связанной с кандидатом."""
 
     view: str | None = Field(
@@ -113,7 +107,7 @@ class OrganizationEntry(_BaseModel):
     inn: str | None = Field(default="", description="ИНН организации")
 
 
-class Profile(_BaseModel):
+class Profile(BaseModel):
     """Анкета кандидата в том виде, в котором она приходит в JSON."""
 
     statusDate: datetime = Field(description="Дата заполнения анкеты")
@@ -217,7 +211,6 @@ class CheckAnalysis(BaseModel):
     """Схема результатов проверки внутренних противоречий."""
 
     items: Checks = Field(description="Список внутренних противоречий")
-    summary: str = Field(description="Синопсис списка противоречий в 2–4 предложениях")
 
 
 class Risk(BaseModel):
@@ -264,9 +257,8 @@ class PersonData(BaseModel):
 class ScreenReport(BaseModel):
     """Схема результатов проверки анкеты кандидата."""
 
-    generated_at: date
+    generated_at: datetime
     model: str
     candidate: PersonData
     checks: CheckAnalysis
     risks: RiskAnalysis
-    error: str | None

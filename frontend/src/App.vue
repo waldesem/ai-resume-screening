@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { defineAsyncComponent, ref, watch } from "vue";
+import { defineAsyncComponent, ref } from "vue";
 import { screenPerson } from "./api.ts";
-import type { StepperItem } from "@nuxt/ui";
 import type { ScreeningReport } from "./types";
 
 const ReportView = defineAsyncComponent(
@@ -11,73 +10,47 @@ const ScreenForm = defineAsyncComponent(
   () => import("./components/ScreenForm.vue"),
 );
 
-const alert = ref({ title: "", description: "", color: "info" });
-const activity = ref<"analyze" | "report" | "upload" | "init" | "error">(
-  "init",
-);
-const candidate = ref("");
+const welcome = {
+  title: "Добро пожаловать в AI Resume Screening",
+  description: "Для начала работы загрузите данные анкеты",
+  color: "success",
+};
+
+const alert = ref(welcome);
+
 const report = ref<ScreeningReport | null>(null);
 
-watch(activity, (newValue) => {
-  if (newValue === "init") {
-    candidate.value = "";
-    report.value = null;
-  }
-});
-
-const items: StepperItem[] = [
-  {
-    title: "Загрузка файла",
-    description: "Загрузите файл с расширением .json.",
-    icon: "i-lucide-download",
-    value: "upload",
-  },
-  {
-    title: "Анализ анкеты...",
-    description: "Обработка данных на сервере...",
-    icon: "i-lucide-brain-circuit",
-    value: "analyze",
-  },
-  {
-    title: "Отчет о проверке",
-    description: "Результат проверки в виде отчета.",
-    icon: "i-lucide-chart-gantt",
-    value: "report",
-  },
-];
-
-async function onSubmit(candidate: unknown) {
-  activity.value = "analyze";
-  report.value = null;
-  try {
-    const response = await screenPerson(candidate);
-    if (response.ok) {
-      activity.value = "report";
-      report.value = (await response.json()) as ScreeningReport;
-    } else {
-      const { error, details } = (await response.json()) as {
-        error?: string;
-        details?: string;
-      };
-      onError(error, details);
-    }
-  } catch (err) {
-    if (err instanceof Error) onError(err.name, err.message);
-    else onError("Ошибка", String(err));
-  }
-}
-
-function onError(
-  title: string = "Ошибка",
-  description: string = "Что-то пошло не так",
-  color: string = "error",
-) {
-  activity.value = "error";
+function onAlert(title: string, description: string, color: string = "error") {
   alert.value = {
     title: title,
     description: description,
     color: color,
   };
+}
+
+async function onSubmit(candidate: object) {
+  try {
+    onAlert("Анализ анкеты", "Идет анализ анкеты...", "info");
+    const response = await screenPerson(candidate);
+    if (response.ok) {
+      report.value = (await response.json()) as ScreeningReport;
+      onAlert("Анализ анкеты", "Анализ анкеты завершен", "success");
+    } else {
+      const { error, details } = (await response.json()) as {
+        error: string;
+        details: string;
+      };
+      onAlert(error, details);
+    }
+  } catch (err) {
+    if (err instanceof Error) onAlert(err.name, err.message);
+    else onAlert("Ошибка", String(err));
+  }
+}
+
+function onReset() {
+  report.value = {} as ScreeningReport;
+  alert.value = welcome;
 }
 </script>
 
@@ -90,31 +63,29 @@ function onError(
       </header>
       <UMain>
         <div class="grid gap-y-3">
-          <ScreenForm
-            :candidate="candidate"
-            :activity="activity"
-            @error="onError($event)"
-            @update="
-              candidate = $event;
-              activity = 'upload';
-            "
-            @reset="activity = 'init'"
-            @submit="onSubmit"
+          <ScreenForm @error="onAlert" @reset="onReset" @submit="onSubmit" />
+
+          <UAlert
+            class="no-print"
+            v-bind="alert"
+            icon="i-lucide-cpu-ai"
+            :actions="[
+              {
+                label: 'Очистить',
+                color: alert.color,
+                variant: 'solid',
+                onClick: () => onReset,
+              },
+            ]"
           />
 
-          <UCard class="w-full no-print">
-            <UStepper v-model="activity" :items="items" disabled />
-          </UCard>
-
-          <UAlert v-if="activity === 'error'" v-bind="alert" close />
-
-          <ReportView v-if="report" :report="report" />
+          <ReportView v-if="report" :report="report" @error="onAlert" />
         </div>
       </UMain>
 
       <UFooter class="text-secondary text-sm my-4 no-print">
         <template #left>AI Resume Screening</template>
-        <template #right>Quart · Ollama · Qwen · Vue</template>
+        <template #right>Ollama · Qwen · Quart · Vue</template>
       </UFooter>
     </UContainer>
   </UApp>
