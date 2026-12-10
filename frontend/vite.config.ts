@@ -55,12 +55,14 @@ export default defineConfig(({ mode }) => {
       port: 5173,
       proxy: {
         "/screening": { target: backend, changeOrigin: true },
+        "/health": { target: backend, changeOrigin: true },
       },
     },
     preview: {
       port: 4173,
       proxy: {
         "/screening": { target: backend, changeOrigin: true },
+        "/health": { target: backend, changeOrigin: true },
       },
     },
     resolve: {

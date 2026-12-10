@@ -7,6 +7,7 @@ from pydantic import ValidationError
 from quart import Quart, jsonify, request
 
 from src.model.agents import screen_candidate
+from src.schema.schemas import Profile
 
 
 async def create_app() -> Quart:
@@ -19,6 +20,10 @@ async def create_app() -> Quart:
     @app.get("/<path:path>")
     async def send_static(path: str = "index.html"):
         return await app.send_static_file(path)
+
+    @app.get("/health")
+    async def health_check():
+        return jsonify(Profile.model_json_schema())
 
     @app.post("/screening")
     async def screen_data():

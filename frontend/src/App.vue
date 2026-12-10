@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { defineAsyncComponent, ref } from "vue";
-import { screenPerson } from "./api.ts";
+import { defineAsyncComponent, onMounted, ref } from "vue";
+import { getHealth, screenPerson } from "./api.ts";
 import type { ScreeningReport } from "./types";
 
 const ReportView = defineAsyncComponent(
@@ -20,15 +20,26 @@ const alert = ref(welcome);
 
 const report = ref<ScreeningReport | null>(null);
 
-function onAlert(title: string, description: string, color: string = "error") {
-  alert.value = {
-    title: title,
-    description: description,
-    color: color,
-  };
-}
+const data = ref<object | null | string>(
+  "{'position': 'Software Engineer', 'department': 'Департамент разработки', 'experience': [...], ...}",
+);
+
+onMounted(async () => {
+  try {
+    const response = await getHealth();
+    if (response.ok) {
+      data.value = await response.json();
+    } else {
+      onAlert("Ошибка", "Не удалось получить данные", "error");
+    }
+  } catch (err) {
+    if (err instanceof Error) onAlert(err.name, err.message);
+    else onAlert("Ошибка", String(err));
+  }
+});
 
 async function onSubmit(candidate: object) {
+  data.value = candidate;
   try {
     onAlert("Анализ анкеты", "Идет анализ анкеты...", "info");
     const response = await screenPerson(candidate);
@@ -46,6 +57,14 @@ async function onSubmit(candidate: object) {
     if (err instanceof Error) onAlert(err.name, err.message);
     else onAlert("Ошибка", String(err));
   }
+}
+
+function onAlert(title: string, description: string, color: string = "error") {
+  alert.value = {
+    title: title,
+    description: description,
+    color: color,
+  };
 }
 
 function onReset() {
@@ -80,6 +99,16 @@ function onReset() {
           />
 
           <ReportView v-if="report" :report="report" @error="onAlert" />
+
+          <UTextarea
+            v-else
+            :value="JSON.stringify(data, null, 2)"
+            :rows="32"
+            variant="subtle"
+            class="w-full no-print"
+            disabled
+            autoresize
+          />
         </div>
       </UMain>
 
