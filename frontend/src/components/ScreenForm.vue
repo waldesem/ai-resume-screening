@@ -62,24 +62,28 @@ async function onChange(event: Event) {
 
 <template>
   <div
-    class="rounded-lg overflow-hidden bg-gray-50 ring ring-gray-500/50 divide-y divide-gray-500/50 no-print"
+    class="rounded-lg overflow-hidden bg-white ring ring-secondary/50 divide-y divide-secondary/50 no-print"
   >
     <div class="p-4 sm:px-6">
-      <div class="text-highlighted font-semibold text-gray-800">
+      <div class="text-highlighted font-semibold text-secondary">
         Проверка анкеты
       </div>
-      <div class="mt-1 text-gray-800 text-sm">Загрузите JSON-файл анкеты</div>
+      <div class="mt-1 text-secondary/90 text-sm">
+        Загрузите JSON-файл анкеты
+      </div>
     </div>
 
     <div class="relative flex flex-col p-4 sm:p-6">
       <label
-        class="w-full flex-1 bg-gray-50 border border-gray-500/50 flex flex-col gap-2 items-stretch justify-center rounded-lg transition-[background] ease-out p-4 text-sm border-dashed data-[dragging=true]:bg-elevated/25 outline-sky-500/25 focus-visible:outline-3 focus-visible:border-sky-500 hover:bg-elevated/25 cursor-pointer"
+        class="w-full flex-1 bg-secondary/5 border border-secondary/50 flex flex-col gap-2 items-stretch justify-center rounded-lg ease-out p-4 text-sm border-dashed hover:bg-secondary/20 cursor-pointer"
         for="json-file-input"
       >
         <div
           class="flex flex-col items-center justify-center text-center px-4 py-3"
         >
-          <div class="font-medium text-gray-800 mt-2">Выберите JSON-файл</div>
+          <div class="font-medium text-secondary/90 mt-2">
+            Выберите JSON-файл
+          </div>
         </div>
       </label>
 

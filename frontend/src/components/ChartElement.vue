@@ -13,12 +13,6 @@ const { items } = defineProps({
     required: true,
   },
 });
-
-const variants: Record<string, string> = {
-  red: "bg-red-600",
-  sky: "bg-sky-600",
-  gray: "bg-gray-600",
-};
 </script>
 
 <template>
@@ -33,14 +27,14 @@ const variants: Record<string, string> = {
       <div
         v-for="(item, idx) in items"
         :key="idx"
-        class="flex overflow-hidden rounded-full bg-gray-200 w-full flex-row h-3"
+        class="flex overflow-hidden rounded-full bg-secondary/20 w-full flex-row h-3"
       >
         <div
           role="progressbar"
           class="duration-200 ease-out motion-reduce:transition-none h-full transition-[width]"
           :style="{ width: item.value + '%' }"
         >
-          <div class="size-full" :class="variants[item.color]"></div>
+          <div class="size-full" :class="item.color"></div>
         </div>
       </div>
       <ul
@@ -49,13 +43,12 @@ const variants: Record<string, string> = {
         class="flex flex-col gap-1 text-sm"
       >
         <li class="flex items-center gap-1.5 min-w-0">
-          <span
-            class="shrink-0 rounded-full size-2"
-            :class="variants[item.color]"
-          >
+          <span class="shrink-0 rounded-full size-2" :class="item.color">
           </span>
-          <span class="truncate text-gray-600">{{ item.label }}</span>
-          <span class="ms-auto shrink-0 text-gray-500">{{ item.value }} </span>
+          <span class="truncate text-secondary">{{ item.label }}</span>
+          <span class="ms-auto shrink-0 text-secondary/90"
+            >{{ item.value }}
+          </span>
         </li>
       </ul>
     </div>

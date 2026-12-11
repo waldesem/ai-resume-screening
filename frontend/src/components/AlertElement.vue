@@ -9,9 +9,9 @@ const { title, description, color, attr } = defineProps<{
 }>();
 
 const variants: Record<string, string> = {
-  red: "bg-red-200 text-red-600 ring-red-300",
-  green: "bg-green-200 text-green-600 ring-green-300",
-  sky: "bg-sky-200 text-sky-600 ring-sky-300",
+  red: "bg-error/20 text-error ring-error/40",
+  green: "bg-success/20 text-success ring-success/40",
+  sky: "bg-info/20 text-info ring-info/40",
 };
 
 const classes = computed(() => variants[color] ?? variants.sky);
