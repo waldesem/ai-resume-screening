@@ -1,6 +1,6 @@
 import { defineConfig, loadEnv } from "vite";
 import vue from "@vitejs/plugin-vue";
-import ui from "@nuxt/ui/vite";
+import tailwindcss from "@tailwindcss/vite";
 import path from "path";
 
 export default defineConfig(({ mode }) => {
@@ -8,45 +8,7 @@ export default defineConfig(({ mode }) => {
   const backend = env.VITE_BACKEND_PROXY || "http://localhost:5000";
 
   return {
-    plugins: [
-      vue(),
-      ui({
-        icon: {
-          clientBundle: {
-            scan: true,
-          },
-        },
-        experimental: {
-          componentDetection: true,
-        },
-        router: false,
-        ui: {
-          alert: {
-            defaultVariants: {
-              variant: "subtle",
-            },
-          },
-          badge: {
-            defaultVariants: {
-              variant: "subtle",
-            },
-          },
-          button: {
-            defaultVariants: {
-              variant: "outline",
-            },
-          },
-          colors: {
-            error: "red",
-            info: "cyan",
-            secondary: "zinc",
-            success: "emerald",
-            primary: "blue",
-            warning: "amber",
-          },
-        },
-      }),
-    ],
+    plugins: [vue(), tailwindcss()],
     build: {
       emptyOutDir: true,
       outDir: "../backend/src/static",

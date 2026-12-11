@@ -2,6 +2,7 @@
 import { computed, defineAsyncComponent } from "vue";
 import type { ScreeningReport } from "@/types";
 
+const AlertElement = defineAsyncComponent(() => import("./AlertElement.vue"));
 const AnalyzeData = defineAsyncComponent(() => import("./AnalyzeData.vue"));
 
 const props = defineProps<{ report: ScreeningReport }>();
@@ -12,11 +13,11 @@ const report = computed(() => props.report);
 
 const color = computed(() => {
   if (report.value.risks.items.high.length) {
-    return "error";
+    return "red-500";
   } else if (report.value.risks.items.medium.length) {
-    return "info";
+    return "sky-500";
   } else {
-    return "success";
+    return "green-500";
   }
 });
 
@@ -40,15 +41,17 @@ function saveJson(): void {
 </script>
 
 <template>
-  <UCard>
-    <template #header>
+  <div
+    class="rounded-lg overflow-hidden bg-gray-50 ring ring-gray-500/50 divide-y divide-gray-500/50"
+  >
+    <div class="p-4 sm:px-6">
       <div class="flex justify-between">
         <div>
-          <div class="text-primary font-semibold mb-1">ОТЧЕТ О ПРОВЕРКЕ</div>
-          <div class="text-xl font-semibold my-1">
+          <div class="text-sky-500 font-semibold mb-1">ОТЧЕТ О ПРОВЕРКЕ</div>
+          <div class="text-xl font-semibold text-gray-800 my-1">
             {{ report.candidate.fullname }}
           </div>
-          <div class="text-secondary text-sm mt-1">
+          <div class="text-gray-500 text-sm mt-1">
             {{ report.candidate.position }}
             <span v-if="report.candidate?.department">
               · {{ report.candidate?.department }}
@@ -56,7 +59,7 @@ function saveJson(): void {
           </div>
         </div>
 
-        <div class="grid items-end text-sm text-secondary">
+        <div class="grid items-end text-sm text-gray-500">
           <div>Модель: {{ report.model }}</div>
           <div>
             Сформирован:
@@ -64,29 +67,22 @@ function saveJson(): void {
           </div>
         </div>
       </div>
-    </template>
+    </div>
 
-    <div class="grid gap-5">
+    <div class="grid gap-5 p-4 sm:p-6">
       <AnalyzeData :data="report.checks" header="Внутренние противоречия" />
-
-      <USeparator />
 
       <AnalyzeData :data="report.risks" header="Риск-анализ" />
     </div>
-
-    <template #footer>
-      <div class="grid gap-5">
-        <UAlert :title="report.risks.summary" :color="color" />
-        <UButton
-          v-if="report"
-          class="no-print"
-          color="secondary"
-          icon="i-lucide-download"
-          label="Скачать отчёт в JSON"
-          block
-          @click="saveJson"
-        />
-      </div>
-    </template>
-  </UCard>
+    <div class="grid gap-5 p-4 sm:px-6">
+      <AlertElement :title="report.risks.summary" :color="color" />
+      <button
+        type="button"
+        class="rounded-md font-medium inline-flex items-center transition-colors px-2.5 py-1.5 text-sm w-full justify-center ring ring-inset ring-gray-500/50 text-gray-500 hover:bg-gray-500/10 no-print"
+        @click="saveJson"
+      >
+        <span class="truncate">Скачать отчёт в JSON</span>
+      </button>
+    </div>
+  </div>
 </template>

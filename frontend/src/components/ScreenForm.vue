@@ -1,9 +1,5 @@
 <script setup lang="ts">
-import { ref } from "vue";
-
 const emit = defineEmits(["submit", "error"]);
-
-const file = ref<File | null>(null);
 
 function parseCandidate(raw: string): object {
   const text = raw.trim().replace(/^\uFEFF/, "");
@@ -49,33 +45,53 @@ async function readCandidateFile(file: File): Promise<string> {
   throw new Error("Не удалось определить кодировку файла.");
 }
 
-async function onChange() {
+async function onChange(event: Event) {
   try {
-    const text = await readCandidateFile(file.value as File);
+    const file = event.target as HTMLInputElement;
+    if (!file.files || file.files.length === 0) {
+      return;
+    }
+    const text = await readCandidateFile(file.files[0]);
     const parsed = parseCandidate(text);
     emit("submit", parsed);
   } catch (error) {
     emit("error", (error as Error).name, (error as Error).message);
-    file.value = null;
   }
 }
 </script>
 
 <template>
-  <UCard
-    title="Проверка анкеты"
-    description="Загрузите JSON-файл анкеты или вставьте JSON текстом"
-    class="no-print"
+  <div
+    class="rounded-lg overflow-hidden bg-gray-50 ring ring-gray-500/50 divide-y divide-gray-500/50 no-print"
   >
-    <UForm @change="onChange">
-      <UFileUpload
-        v-model="file"
+    <div class="p-4 sm:px-6">
+      <div class="text-highlighted font-semibold text-gray-800">
+        Проверка анкеты
+      </div>
+      <div class="mt-1 text-gray-800 text-sm">Загрузите JSON-файл анкеты</div>
+    </div>
+
+    <div class="relative flex flex-col p-4 sm:p-6">
+      <label
+        class="w-full flex-1 bg-gray-50 border border-gray-500/50 flex flex-col gap-2 items-stretch justify-center rounded-lg transition-[background] ease-out p-4 text-sm border-dashed data-[dragging=true]:bg-elevated/25 outline-sky-500/25 focus-visible:outline-3 focus-visible:border-sky-500 hover:bg-elevated/25 cursor-pointer"
+        for="json-file-input"
+      >
+        <div
+          class="flex flex-col items-center justify-center text-center px-4 py-3"
+        >
+          <div class="font-medium text-gray-800 mt-2">Выберите JSON-файл</div>
+        </div>
+      </label>
+
+      <input
+        id="json-file-input"
+        tabindex="-1"
+        type="file"
         accept=".json,application/json"
-        label="Выберите/перенесите JSON-файл"
-        description="Поддерживаются UTF-8, UTF-16 и Windows-1251"
-        reset
         required
+        @change="onChange"
+        class="hidden"
       />
-    </UForm>
-  </UCard>
+    </div>
+  </div>
 </template>
