@@ -1,10 +1,6 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, PropType } from "vue";
+import { computed, PropType } from "vue";
 import type { CheckAnalysis, RiskAnalysis } from "@/types";
-
-const ChartElement = defineAsyncComponent(
-  () => import("@/components/ChartElement.vue"),
-);
 
 type Level = "high" | "medium" | "low";
 

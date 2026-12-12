@@ -46,7 +46,8 @@ export interface ScreeningReport {
 interface Education {
   educationType: string;
   institutionName?: string;
-  endYear?: string;
+  beginYear?: number;
+  endYear?: number;
   specialty?: string;
 }
 
@@ -54,9 +55,11 @@ interface Expirience {
   name: string;
   beginDate: string;
   endDate?: string;
-  currentJob?: string;
+  currentJob?: boolean;
   position: string;
   address?: string;
+  activityType?: string;
+  possibilityContactEmployer?: boolean;
   fireReason?: string;
 }
 
@@ -90,8 +93,11 @@ export interface Data {
   birthday: string;
   birthplace?: string;
   citizen: string;
+  hasAdditionalCitizenship?: boolean;
   additionalCitizenship?: string;
+  hasSnils?: boolean;
   snils?: string;
+  hasInn?: boolean;
   inn?: string;
   maritalStatus?: string;
   regAddress?: string;
@@ -101,7 +107,11 @@ export interface Data {
   passportSerial?: string;
   passportNumber?: string;
   passportIssuedBy?: string;
+  hasNameChanged?: boolean;
+  hasJob?: boolean;
+  noJobReason?: string;
   passportIssueDate?: string;
+  statusDate?: string;
 }
 
 export interface Items {

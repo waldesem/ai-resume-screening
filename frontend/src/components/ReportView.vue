@@ -1,9 +1,6 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent } from "vue";
+import { computed } from "vue";
 import type { ScreeningReport } from "@/types";
-
-const AlertElement = defineAsyncComponent(() => import("./AlertElement.vue"));
-const AnalyzeData = defineAsyncComponent(() => import("./AnalyzeData.vue"));
 
 const props = defineProps<{ report: ScreeningReport }>();
 

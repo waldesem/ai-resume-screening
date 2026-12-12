@@ -7,7 +7,7 @@ export const schema: Schemas[] = [
   { keys: ["positionName", "department"], attr: "font-semibold" },
   {
     keys: ["lastName", "firstName", "midName"],
-    attr: "font-bold text-upper text-underline",
+    attr: "font-bold uppercase underline",
   },
   {
     key: "birthday",

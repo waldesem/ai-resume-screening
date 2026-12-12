@@ -1,21 +1,7 @@
 <script setup lang="ts">
-import { defineAsyncComponent, onMounted, ref } from "vue";
-import { CpuAi, Bot, BotOff } from "@lucide/vue";
+import { nextTick, onMounted, ref, shallowRef, useTemplateRef } from "vue";
 import { getHealth, screenPerson } from "./api.ts";
 import type { Conditions, Data, ScreeningReport } from "./types";
-
-const AlertElement = defineAsyncComponent(
-  () => import("./components/AlertElement.vue"),
-);
-const ResumeView = defineAsyncComponent(
-  () => import("./components/ResumeView.vue"),
-);
-const ReportView = defineAsyncComponent(
-  () => import("./components/ReportView.vue"),
-);
-const ScreenView = defineAsyncComponent(
-  () => import("./components/ScreenForm.vue"),
-);
 
 const welcome = {
   title: "Добро пожаловать в AI Resume Screening",
@@ -24,12 +10,15 @@ const welcome = {
 };
 
 const alert = ref(welcome);
+const resume = shallowRef<(Data & Conditions) | null>(null);
+const report = shallowRef<ScreeningReport | null>(null);
+const data = shallowRef<string | null>(null);
 
-const resume = ref<(Data & Conditions) | null>(null);
-
-const report = ref<ScreeningReport | null>(null);
-
-const data = ref<string | null>(null);
+const refBlocks = {
+  alertRef: useTemplateRef("alert"),
+  resumeRef: useTemplateRef("resume"),
+  reportRef: useTemplateRef("report"),
+};
 
 onMounted(async () => {
   try {
@@ -46,13 +35,16 @@ onMounted(async () => {
 });
 
 async function onSubmit(candidate: Data & Conditions) {
+  scrollToBlock("alert");
   resume.value = candidate;
   try {
     onAlert("Анализ анкеты", "Идет анализ анкеты...", "info");
+    scrollToBlock("resume");
     const response = await screenPerson(candidate);
     if (response.ok) {
-      report.value = (await response.json()) as ScreeningReport;
       onAlert("Анализ анкеты", "Анализ анкеты завершен", "success");
+      report.value = (await response.json()) as ScreeningReport;
+      scrollToBlock("report");
     } else {
       const { error, details } = (await response.json()) as {
         error: string;
@@ -64,6 +56,14 @@ async function onSubmit(candidate: Data & Conditions) {
     if (err instanceof Error) onAlert(err.name, err.message);
     else onAlert("Ошибка", String(err));
   }
+}
+
+async function scrollToBlock(block: string) {
+  await nextTick();
+  refBlocks[block as keyof typeof refBlocks].value?.scrollIntoView({
+    behavior: "smooth",
+    block: "start",
+  });
 }
 
 function onAlert(title: string, description: string, color: string = "red") {
@@ -82,44 +82,29 @@ function onReset() {
 
 <template>
   <div class="w-full max-w-(--ui-container) mx-auto px-4 sm:px-6 lg:px-8">
-    <header class="flex justify-between my-5 no-print">
-      <div class="flex items-center gap-2">
-        <CpuAi size="32" class="text-info" />
-        <div class="text-2xl font-bold text-error">Resume Screening</div>
-      </div>
-      <div class="flex items-center gap-2 pe-3">
-        <Bot v-if="data" class="text-info" />
-        <BotOff v-else class="text-error" />
-      </div>
-    </header>
+    <HeaderView :data="data" />
     <main class="min-h-[calc(100vh-var(--ui-header-height))]">
       <div class="grid gap-y-3">
         <ScreenView @error="onAlert" @reset="onReset" @submit="onSubmit" />
 
         <AlertElement
+          ref="alert"
           :title="alert.title"
           :description="alert.description"
           :color="alert.color"
           attr="no-print"
         />
 
-        <ResumeView v-if="resume" :datas="resume" />
+        <ResumeView ref="resume" v-if="resume" :datas="resume" />
 
-        <div v-else class="relative inline-flex items-center">
-          <textarea
-            rows="36"
-            class="w-full rounded-md border-0 placeholder:text-secondary/50 opacity-75 px-2.5 py-1.5 gap-1.5 bg-secondary/5 ring ring-inset ring-secondary/50 resize-none md:text-sm"
-            disabled
-            :value="
-              data
-                ? JSON.stringify(data, null, 2)
-                : `{'position': 'Software Engineer', 'department': 'Департамент разработки', 'experience': [...], ...}`
-            "
-            style=""
-          />
-        </div>
+        <TextView v-else :data="data" />
 
-        <ReportView v-if="report" :report="report" @error="onAlert" />
+        <ReportView
+          ref="report"
+          v-if="report"
+          :report="report"
+          @error="onAlert"
+        />
       </div>
     </main>
 
