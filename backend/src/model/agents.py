@@ -6,7 +6,7 @@ from datetime import datetime
 from typing import Any
 
 from src.markitdown.markdown import to_markdown_from_pydantic
-from src.model.client import chat_json, get_model
+from src.model.client import DEFAULT_LLM, chat_json
 from src.model.prompts import CHECK_CONTRADICTION, RISK_EVALUATION
 from src.schema.schemas import (
     CheckAnalysis,
@@ -46,7 +46,7 @@ async def screen_candidate(data: dict[str, Any]) -> dict[str, Any]:
 
     screening_report = ScreenReport(
         generated_at=datetime.now(),
-        model=get_model(),
+        model=DEFAULT_LLM,
         candidate=PersonData(
             fullname=candidate.full_name,
             position=candidate.position_name,

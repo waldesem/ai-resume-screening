@@ -13,21 +13,6 @@
 
 ---
 
-## 🏗️ Архитектура
-
-```bash
-Vue 3 + Vite (:5173 в dev, :5000 после сборки)
-        │  POST JSON { candidate }
-        ▼
-Quart backend (:5000)
-        ├── contradiction_agent            → смысловые противоречия (LLM)
-        └── fit_agent                      → оценка рисков (LLM)
-                │
-                ▼
-        Ollama (локальная LLM :11434)
-```
----
-
 ## 🚀 Запуск
 
 ### Требования
@@ -40,7 +25,7 @@ Quart backend (:5000)
 ### 1. Загрузка и запуск модели
 
 ```bash
-ollama run hf.co/Qwen/Qwen3-8B-GGUF:Q4_K_M
+ollama run hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M
 ollama serve
 ```
 
@@ -82,32 +67,8 @@ bun run dev
 ```bash
 cd frontend
 bun run build
-hypercorn main:app --reload 
+hypercorn main:app --reload --bind 0.0.0.0:8080
 ```
-
----
-
-## ⚙️ Конфигурация
-
-### Backend
-
-Переменные задаются в `backend/.env` (шаблон — `backend/.env.example`).
-
-| Переменная     | Назначение                                         | По умолчанию                                  |
-| -------------- | -------------------------------------------------- | --------------------------------------------- |
-| `LLM`          | модель Ollama                                      | `hf.co/Qwen/Qwen3-8B-GGUF:Q4_K_M`             |
-| `PORT`         | порт сервера                                       | `5000`                                        |
-| `HOST`         | хост сервера                                       | `0.0.0.0`                                     |
-| `DEBUG`        | режим отладки                                      | `False`                                       |
-
-### Frontend
-
-Переменные задаются в `frontend/.env` (шаблон — `frontend/.env.example`).
-
-| Переменная           | Назначение                                             | По умолчанию            |
-| -------------------- | ------------------------------------------------------ | ----------------------- |
-| `VITE_API_BASE_URL`  | прямой адрес backend; пусто — same-origin / Vite proxy | пусто                   |
-| `VITE_BACKEND_PROXY` | куда Vite проксирует `/screening`           | `http://localhost:5000` |
 
 ---
 
@@ -131,12 +92,11 @@ backend/
 frontend/
 ├── src/
 │   ├── components/             # компоненты Vue
-│   ├── utils/
-│   │   └── index.ts            # вспомогательные функции
+│   ├── schemas/                # схемы данных
 │   ├── api.ts                  # клиент HTTP API
-│   ├── types.ts
-│   ├── App.vue
-│   └── main.ts
+│   ├── types.ts                # типы данных
+│   ├── App.vue                 # главная страница
+│   └── main.ts                 # точка входа
 ├── index.html
 ├── package.json
 ├── public/
@@ -145,7 +105,3 @@ frontend/
 └── vite.config.ts
 
 ```
-
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.

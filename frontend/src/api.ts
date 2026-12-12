@@ -1,14 +1,14 @@
 import type { Data, Conditions } from "./types";
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "").replace(
-  /\/+$/,
-  "",
-);
+// const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "").replace(
+//   /\/+$/,
+//   "",
+// );
 
 const REQUEST_TIMEOUT_MS = 600_000;
 
 export async function getHealth(): Promise<Response> {
-  return await fetch(`${API_BASE_URL}/health`);
+  return await fetch("/health");
 }
 
 export async function screenPerson(
@@ -17,7 +17,7 @@ export async function screenPerson(
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
-    return await fetch(`${API_BASE_URL}/screening`, {
+    return await fetch("/screening", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

@@ -14,7 +14,7 @@ async def create_app() -> Quart:
     app = Quart(__name__, static_folder="static", static_url_path="/static")
 
     # Ограничиваем размер запроса (анкета в JSON не должна быть больше 1 МБ).
-    app.config["MAX_CONTENT_LENGTH"] = 1 * 1024 * 1024
+    app.config.from_object("config.Production")
 
     @app.get("/")
     @app.get("/<path:path>")

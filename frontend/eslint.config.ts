@@ -3,7 +3,6 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 import pluginVue from "eslint-plugin-vue";
 import { defineConfig } from "eslint/config";
-import nuxtUI from "@nuxt/ui/eslint";
 
 export default defineConfig([
   {
@@ -24,5 +23,4 @@ export default defineConfig([
     files: ["**/*.vue"],
     languageOptions: { parserOptions: { parser: tseslint.parser } },
   },
-  ...nuxtUI({ entryPoint: "src/assets/main.css" }),
 ]);

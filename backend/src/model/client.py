@@ -2,9 +2,6 @@
 
 from __future__ import annotations
 
-import logging
-import os
-
 from ollama import AsyncClient
 
 from src.schema.schemas import CheckAnalysis, RiskAnalysis
@@ -19,13 +16,6 @@ SYSTEM_PROMPT = """
 """
 
 client = AsyncClient()
-
-logger = logging.getLogger(__name__)
-
-
-def get_model() -> str:
-    """Возвращает имя используемой модели Ollama."""
-    return os.getenv("LLM", DEFAULT_LLM)
 
 
 async def chat_json(prompt: str, schema: str) -> str:
@@ -47,7 +37,7 @@ async def chat_json(prompt: str, schema: str) -> str:
     temperature = 0.1 if schema == "checks" else 0.3
 
     response = await client.chat(
-        model=get_model(),
+        model=DEFAULT_LLM,
         messages=messages,
         format=format,
         options={"num_ctx": 8192, "temperature": temperature},
