@@ -1,3 +1,5 @@
+import type { Data, Conditions } from "./types";
+
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "").replace(
   /\/+$/,
   "",
@@ -9,7 +11,9 @@ export async function getHealth(): Promise<Response> {
   return await fetch(`${API_BASE_URL}/health`);
 }
 
-export async function screenPerson(candidate: unknown): Promise<Response> {
+export async function screenPerson(
+  candidate: Data & Conditions,
+): Promise<Response> {
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {

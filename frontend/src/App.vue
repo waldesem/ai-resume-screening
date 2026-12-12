@@ -2,10 +2,13 @@
 import { defineAsyncComponent, onMounted, ref } from "vue";
 import { CpuAi, Bot, BotOff } from "@lucide/vue";
 import { getHealth, screenPerson } from "./api.ts";
-import type { ScreeningReport } from "./types";
+import type { Conditions, Data, ScreeningReport } from "./types";
 
 const AlertElement = defineAsyncComponent(
   () => import("./components/AlertElement.vue"),
+);
+const ResumeView = defineAsyncComponent(
+  () => import("./components/ResumeView.vue"),
 );
 const ReportView = defineAsyncComponent(
   () => import("./components/ReportView.vue"),
@@ -22,9 +25,11 @@ const welcome = {
 
 const alert = ref(welcome);
 
+const resume = ref<(Data & Conditions) | null>(null);
+
 const report = ref<ScreeningReport | null>(null);
 
-const data = ref<object | null | string>("");
+const data = ref<string | null>(null);
 
 onMounted(async () => {
   try {
@@ -40,8 +45,8 @@ onMounted(async () => {
   }
 });
 
-async function onSubmit(candidate: object) {
-  data.value = candidate;
+async function onSubmit(candidate: Data & Conditions) {
+  resume.value = candidate;
   try {
     onAlert("Анализ анкеты", "Идет анализ анкеты...", "info");
     const response = await screenPerson(candidate);
@@ -98,7 +103,7 @@ function onReset() {
           attr="no-print"
         />
 
-        <ReportView v-if="report" :report="report" @error="onAlert" />
+        <ResumeView v-if="resume" :datas="resume" />
 
         <div v-else class="relative inline-flex items-center">
           <textarea
@@ -111,8 +116,10 @@ function onReset() {
                 : `{'position': 'Software Engineer', 'department': 'Департамент разработки', 'experience': [...], ...}`
             "
             style=""
-          ></textarea>
+          />
         </div>
+
+        <ReportView v-if="report" :report="report" @error="onAlert" />
       </div>
     </main>
 
