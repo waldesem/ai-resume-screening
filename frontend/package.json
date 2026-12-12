@@ -11,6 +11,7 @@
     "lint:fix": "eslint . --fix"
   },
   "dependencies": {
+    "@lucide/vue": "^1.90.0",
     "vue": "^3.5.47"
   },
   "devDependencies": {

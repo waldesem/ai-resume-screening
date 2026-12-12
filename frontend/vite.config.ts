@@ -20,13 +20,6 @@ export default defineConfig(({ mode }) => {
         "/health": { target: backend, changeOrigin: true },
       },
     },
-    preview: {
-      port: 4173,
-      proxy: {
-        "/screening": { target: backend, changeOrigin: true },
-        "/health": { target: backend, changeOrigin: true },
-      },
-    },
     resolve: {
       alias: {
         "@": path.resolve(import.meta.dirname, "./src"),

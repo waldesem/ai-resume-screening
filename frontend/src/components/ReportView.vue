@@ -42,6 +42,7 @@ function saveJson(): void {
 
 <template>
   <div
+    id="report"
     class="rounded-lg overflow-hidden bg-white ring ring-secondary/50 divide-y divide-secondary/50"
   >
     <div class="p-4 sm:px-6">

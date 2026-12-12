@@ -56,7 +56,7 @@ const chart = computed(() => [
   <div class="grid gap-y-3 pt-2">
     <div class="text-xl font-semibold text-secondary">{{ header }}</div>
 
-    <div v-if="sum" class="flex justify-center my-2">
+    <div v-if="sum" class="flex justify-center my-2 no-break">
       <ChartElement :items="chart" />
     </div>
 
@@ -69,7 +69,7 @@ const chart = computed(() => [
         :key="idx"
         class="list-inside list-disc text-sm text-secondary/90"
       >
-        <li>{{ `${val.title}: ${val.description}` }}</li>
+        <li class="no-break">{{ `${val.title}: ${val.description}` }}</li>
       </ul>
     </template>
   </div>

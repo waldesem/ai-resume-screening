@@ -41,4 +41,14 @@ body {
   .no-print * {
     display: none !important;
   }
+  .no-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  #report {
+    border: none;
+    box-shadow: none;
+    outline: none;
+    background: transparent;
+  }
 }
