@@ -40,22 +40,54 @@ async function onChange(event: Event) {
     emit("error", (error as Error).name, (error as Error).message);
   }
 }
+
+const items = [
+  "Противоречия: внутренние противоречия в анкетных данных и карьерном треке",
+  "Риски: кадровые, репутационные и деловые риски найма кандидата на должность",
+  "Рекомендации: вывод о наличии рисков найма кандидата на работу",
+];
 </script>
 
 <template>
   <div
-    class="rounded-lg overflow-hidden bg-white ring ring-secondary/50 divide-y divide-secondary/50 no-print"
+    class="rounded-lg overflow-hidden bg-white ring ring-secondary/50 print:ring-0 print:rounded-none"
   >
-    <div class="p-4 sm:px-6">
-      <div class="text-highlighted font-semibold text-secondary">
-        Проверка анкеты
-      </div>
-      <div class="mt-1 text-secondary/90 text-sm">
-        Загрузите JSON-файл анкеты
+    <div class="flex px-4 py-8 sm:px-6">
+      <img
+        src="/robot.jpeg"
+        alt="AI-Robot"
+        width="600"
+        height="800"
+        class="w-96 h-auto rounded-xl shadow-md opacity-75"
+      />
+
+      <div class="flex flex-col items-center text-secondary ps-8">
+        <div class="font-bold text-5xl">
+          AI Resume Screening
+          <div class="text-xl font-semibold text-info/75">
+            Сервис проверки анкеты кандидата
+          </div>
+          <div class="text-3xl pt-8">Проверяем:</div>
+          <ul
+            v-for="(item, idx) in items"
+            :key="idx"
+            class="list-outside list-disc text-xl ps-4 pt-4 font-semibold"
+          >
+            <li class="py-2">
+              {{ item }}
+            </li>
+          </ul>
+          <div class="text-3xl pt-8">Работает:</div>
+          <div class="text-xl font-semibold pt-6">
+            Qwen3 - семейство больших языковых моделей от компании Alibaba Cloud
+          </div>
+        </div>
       </div>
     </div>
-
     <div class="flex flex-col p-4 sm:p-6">
+      <div class="text-center text-secondary pb-4">
+        Для запуска проверки выберите файл для загрузки
+      </div>
       <label
         class="bg-secondary/5 border border-secondary/50 gap-2 rounded-lg p-4 border-dashed hover:bg-secondary/20 cursor-pointer"
         for="json-file-input"

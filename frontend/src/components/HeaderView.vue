@@ -2,8 +2,8 @@
 import { onMounted, useTemplateRef } from "vue";
 import { Bot, BotOff, CpuAi } from "@lucide/vue";
 
-const { data } = defineProps<{
-  data: string | null;
+const { health } = defineProps<{
+  health: boolean;
 }>();
 
 const botBtn = useTemplateRef("botBtn");
@@ -30,16 +30,16 @@ onMounted(() => {
         margin-right: 8px;
       "
       class="m-0 w-max bg-white text-xs p-2 rounded-lg ring ring-inset shadow-lg"
-      :class="data ? 'text-info ring-info/50' : 'text-error ring-error/50'"
+      :class="health ? 'text-info ring-info/50' : 'text-error ring-error/50'"
     >
-      {{ data ? "На связи!" : "Отключен" }}
+      {{ health ? "На связи!" : "Отключен" }}
     </div>
     <button
       type="button"
       popovertarget="bot-popover"
       style="anchor-name: --bot-btn"
     >
-      <Bot v-if="data" class="text-info" />
+      <Bot v-if="health" class="text-info" />
       <BotOff v-else class="text-error" />
     </button>
   </header>

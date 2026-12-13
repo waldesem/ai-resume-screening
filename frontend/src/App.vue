@@ -6,9 +6,9 @@ import type { Alert, Colors, Conditions, Data, ScreeningReport } from "./types";
 const alert = ref<Alert>({
   title: "Добро пожаловать в AI Resume Screening",
   description: "Для начала работы загрузите данные анкеты",
-  color: "secondary",
+  color: "info",
 });
-const data = shallowRef<string | null>(null);
+const health = ref<boolean>(false);
 const report = shallowRef<ScreeningReport | null>(null);
 const text = shallowRef<string | null>(null);
 const load = ref(false);
@@ -20,7 +20,7 @@ onMounted(async () => {
   try {
     const response = await getHealth();
     if (response.ok) {
-      data.value = await response.json();
+      health.value = true;
     } else {
       onAlert("Ошибка", "Не удалось получить данные");
     }
@@ -67,7 +67,7 @@ function onUpdate(raw: string) {
   alert.value = {
     title: "Анкета успешно загружена",
     description: "Вы можее отправить анкету на проверку",
-    color: "info",
+    color: "success",
   };
 }
 
@@ -82,11 +82,9 @@ function onAlert(title: string, description: string, color: Colors = "error") {
 
 <template>
   <div class="max-w-(--ui-container) mx-auto px-4 sm:px-6 lg:px-8">
-    <HeaderView :data="data" />
+    <HeaderView :health="health" />
     <main class="min-h-[calc(100vh-var(--ui-header-height))]">
       <div class="grid gap-y-3">
-        <ScreenView :load="load" @error="onAlert" @update="onUpdate" />
-
         <div ref="alert" class="no-print">
           <AlertElement
             :title="alert.title"
@@ -95,6 +93,8 @@ function onAlert(title: string, description: string, color: Colors = "error") {
           />
         </div>
 
+        <ScreenView :load="load" @error="onAlert" @update="onUpdate" />
+
         <ResumeView
           v-if="text"
           :text="text"
@@ -102,8 +102,6 @@ function onAlert(title: string, description: string, color: Colors = "error") {
           @submit="onSubmit"
           @error="onAlert"
         />
-
-        <TextView v-else :data="data" />
 
         <div ref="report">
           <ReportView v-if="report" :report="report" @error="onAlert" />
