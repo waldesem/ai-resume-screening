@@ -2,16 +2,14 @@
 import { computed } from "vue";
 import type { ScreeningReport } from "@/types";
 
-const props = defineProps<{ report: ScreeningReport }>();
+const { report } = defineProps<{ report: ScreeningReport }>();
 
 const emit = defineEmits(["error"]);
 
-const report = computed(() => props.report);
-
 const color = computed(() => {
-  if (report.value.risks.items.high.length) {
+  if (report.risks.items.high.length) {
     return "error";
-  } else if (report.value.risks.items.medium.length) {
+  } else if (report.risks.items.medium.length) {
     return "info";
   } else {
     return "secondary";
@@ -20,7 +18,7 @@ const color = computed(() => {
 
 function saveJson(): void {
   try {
-    const blob = new Blob([JSON.stringify(report.value, null, 2)], {
+    const blob = new Blob([JSON.stringify(report, null, 2)], {
       type: "application/json;charset=utf-8",
     });
     const url = URL.createObjectURL(blob);
@@ -40,7 +38,7 @@ function saveJson(): void {
 <template>
   <div
     id="report"
-    class="rounded-lg overflow-hidden bg-white ring ring-secondary/50 divide-y divide-secondary/50"
+    class="rounded-lg overflow-hidden bg-white ring ring-secondary/50 divide-y divide-secondary/50 print:divide-none print:ring-0 print:rounded-none"
   >
     <div class="p-4 sm:px-6">
       <div class="flex justify-between">

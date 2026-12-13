@@ -6,7 +6,7 @@ from ollama import AsyncClient
 
 from src.schema.schemas import CheckAnalysis, RiskAnalysis
 
-DEFAULT_LLM = "hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M"
+DEFAULT_LLM = "hf.co/Qwen/Qwen3-8B-GGUF:Q4_K_M"
 
 SYSTEM_PROMPT = """
     Ты — эксперт-аналитик HR-данных. Ты изучаешь анкеты кандидатов на работу в Банк.

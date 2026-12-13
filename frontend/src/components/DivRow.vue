@@ -2,7 +2,7 @@
 import type { Schemas, Items } from "@/types";
 
 const props = defineProps<{
-  value: any;
+  value: string | boolean | undefined;
   field: Schemas | Items;
 }>();
 </script>
@@ -18,7 +18,9 @@ const props = defineProps<{
       {{ props.field.label }}
     </div>
     <div class="col-span-2">
-      {{ props.field.foo ? props.field.foo(props.value) : props.value }}
+      {{
+        props.field.foo ? props.field.foo(props.value as string) : props.value
+      }}
     </div>
   </div>
 </template>

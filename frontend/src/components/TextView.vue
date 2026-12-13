@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { data } = defineProps<{ data: any }>();
+const { data } = defineProps<{ data: string | null }>();
 </script>
 
 <template>

@@ -59,7 +59,7 @@ export const schema: Schemas[] = [
       {
         key: "currentJob",
         label: "Текущая работа",
-        foo: (row: string) => (Boolean(row) ? "Да" : "Нет"),
+        foo: (row: string) => (row ? "Да" : "Нет"),
       },
       { key: "position", label: "Должность" },
       { key: "address", label: "Адрес" },

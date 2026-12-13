@@ -1,9 +1,16 @@
 <script setup lang="ts">
+import { onMounted, useTemplateRef } from "vue";
 import { Bot, BotOff, CpuAi } from "@lucide/vue";
 
 const { data } = defineProps<{
   data: string | null;
 }>();
+
+const botBtn = useTemplateRef("botBtn");
+
+onMounted(() => {
+  botBtn.value?.showPopover();
+});
 </script>
 
 <template>
@@ -13,19 +20,27 @@ const { data } = defineProps<{
       <div class="text-2xl font-bold text-error">Resume Screening</div>
     </div>
 
-    <div class="flex items-center gap-2 pe-3">
-      <div
-        class="relative bg-white text-xs p-2 rounded-lg mr-3 before:content-[''] before:absolute before:top-3 before:-right-2 before:border-y-6 before:border-y-transparent before:border-l-6 ring ring-inset"
-        :class="
-          data
-            ? 'text-info before:border-l-info ring-info'
-            : 'text-error before:border-l-error ring-error'
-        "
-      >
-        {{ data ? "На связи!" : "Отключен" }}
-      </div>
+    <div
+      id="bot-popover"
+      ref="botBtn"
+      popover="auto"
+      style="
+        position-anchor: --bot-btn;
+        position-area: left center;
+        margin-right: 8px;
+      "
+      class="m-0 w-max bg-white text-xs p-2 rounded-lg ring ring-inset shadow-lg"
+      :class="data ? 'text-info ring-info/50' : 'text-error ring-error/50'"
+    >
+      {{ data ? "На связи!" : "Отключен" }}
+    </div>
+    <button
+      type="button"
+      popovertarget="bot-popover"
+      style="anchor-name: --bot-btn"
+    >
       <Bot v-if="data" class="text-info" />
       <BotOff v-else class="text-error" />
-    </div>
+    </button>
   </header>
 </template>

@@ -1,3 +1,11 @@
+export type Colors = "error" | "success" | "warning" | "info" | "secondary";
+
+export interface Alert {
+  title: string;
+  description?: string;
+  color: Colors;
+}
+
 interface Check {
   title: string;
   description: string;
@@ -117,7 +125,7 @@ export interface Data {
 export interface Items {
   key: string;
   label: string;
-  foo?: Function;
+  foo?: (text: string) => string;
   attr?: string;
 }
 
@@ -125,7 +133,7 @@ export interface Schemas {
   key?: keyof Data | keyof Conditions;
   keys?: (keyof Data)[];
   label?: string;
-  foo?: Function;
+  foo?: (text: string) => string;
   attr?: string;
   items?: Items[];
 }

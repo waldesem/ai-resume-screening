@@ -1,26 +1,24 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import type { Alert, Colors } from "@/types";
 
-const { title, description, color, attr } = defineProps<{
-  title: string;
-  description?: string;
-  color: string;
-  attr?: string;
-}>();
+const { title, description, color } = defineProps<Alert>();
 
-const variants: Record<string, string> = {
-  red: "bg-error/20 text-error ring-error/40",
-  green: "bg-success/20 text-success ring-success/40",
-  sky: "bg-info/20 text-info ring-info/40",
+const variants: Record<Colors, string> = {
+  error: "bg-error/20 text-error ring-error/40",
+  success: "bg-success/20 text-success ring-success/40",
+  info: "bg-info/20 text-info ring-info/40",
+  warning: "bg-warning/20 text-warning ring-warning/40",
+  secondary: "bg-secondary/20 text-secondary ring-secondary/40",
 };
 
-const classes = computed(() => variants[color] ?? variants.sky);
+const classes = computed(() => variants[color] ?? variants.info);
 </script>
 
 <template>
   <div
     class="relative overflow-hidden w-full rounded-lg p-4 flex gap-2.5 items-start ring ring-inset"
-    :class="[classes, attr]"
+    :class="classes"
   >
     <div class="flex-1 flex flex-col">
       <div v-if="title" class="text-sm font-medium">{{ title }}</div>

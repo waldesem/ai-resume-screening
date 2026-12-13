@@ -1,24 +1,7 @@
 <script setup lang="ts">
-const emit = defineEmits(["submit", "error"]);
+const { load } = defineProps<{ load: boolean }>();
 
-function parseCandidate(raw: string): object {
-  const text = raw.trim().replace(/^\uFEFF/, "");
-  if (!text) {
-    throw new Error("Загрузите/перенесите JSON-файл в область загрузки.");
-  }
-
-  const data = JSON.parse(text);
-
-  if (data === null || typeof data !== "object" || Array.isArray(data)) {
-    throw new Error("Ожидался JSON-объект с данными анкеты.");
-  }
-
-  const nested = data.candidate;
-  if (nested && typeof nested === "object" && !Array.isArray(nested)) {
-    return nested;
-  }
-  return data;
-}
+const emit = defineEmits(["error", "update"]);
 
 async function readCandidateFile(file: File): Promise<string> {
   if (file.size > 1 * 1024 * 1024) {
@@ -52,8 +35,7 @@ async function onChange(event: Event) {
       return;
     }
     const text = await readCandidateFile(file.files[0]);
-    const parsed = parseCandidate(text);
-    emit("submit", parsed);
+    emit("update", text);
   } catch (error) {
     emit("error", (error as Error).name, (error as Error).message);
   }
@@ -73,17 +55,13 @@ async function onChange(event: Event) {
       </div>
     </div>
 
-    <div class="relative flex flex-col p-4 sm:p-6">
+    <div class="flex flex-col p-4 sm:p-6">
       <label
-        class="w-full flex-1 bg-secondary/5 border border-secondary/50 flex flex-col gap-2 items-stretch justify-center rounded-lg ease-out p-4 text-sm border-dashed hover:bg-secondary/20 cursor-pointer"
+        class="bg-secondary/5 border border-secondary/50 gap-2 rounded-lg p-4 border-dashed hover:bg-secondary/20 cursor-pointer"
         for="json-file-input"
       >
-        <div
-          class="flex flex-col items-center justify-center text-center px-4 py-3"
-        >
-          <div class="font-medium text-secondary/90 mt-2">
-            Выберите JSON-файл
-          </div>
+        <div class="flex items-center justify-center text-xs text-secondary/90">
+          Выберите JSON-файл
         </div>
       </label>
 
@@ -93,6 +71,7 @@ async function onChange(event: Event) {
         type="file"
         accept=".json,application/json"
         required
+        :disabled="load"
         @change="onChange"
         class="hidden"
       />

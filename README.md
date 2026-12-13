@@ -25,7 +25,7 @@
 ### 1. Загрузка и запуск модели
 
 ```bash
-ollama run hf.co/Qwen/Qwen3-4B-GGUF:Q4_K_M
+ollama run hf.co/Qwen/Qwen3-8B-GGUF:Q4_K_M
 ollama serve
 ```
 
