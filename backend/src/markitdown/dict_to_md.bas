@@ -1,12 +1,10 @@
 Option Explicit
 
 ' ============================================================
-' Главная функция: собирает Markdown из словаря данных,
+' Собирает Markdown из словаря данных,
 ' подставляя русские названия полей из mappings.
 ' ============================================================
-Public Function DictToMarkdown(ByVal data As Object, _
-                               Optional ByVal startLevel As Long = 2, _
-                               Optional ByVal skipEmpty As Boolean = True) As String
+Public Function DictToMarkdown(ByVal data As Object)
     
     Dim const mappings As Object
     Dim described As Variant
@@ -15,14 +13,40 @@ Public Function DictToMarkdown(ByVal data As Object, _
 
     Set mappings = GetMappings
 
-    Set described = MappingsToDescribedDict(data, mappings, skipEmpty)
-    RenderNode described, startLevel, lines
+    Set described = MappingsToDescribedDict(data, mappings, True)
+    RenderNode described, 2, lines
 
     For i = 1 To lines.Count
         If i > 1 Then result = result & vbLf
         result = result & lines(i)
     Next i
-    DictToMarkdown = Trim$(result)
+
+    SaveMarkdownToFile Trim$(result) ThisWorkbook.Path & "\resume.md"
+End Function
+
+' ============================================================
+' Записывает текст в файл в кодировке UTF-8.
+' ============================================================
+Public Function SaveMarkdownToFile(ByVal mdText As String, _
+                                   ByVal filePath As String)
+    On Error GoTo ErrHandler
+
+    Dim stream As Object
+    Set stream = CreateObject("ADODB.Stream")
+
+    With stream
+        .Type = 2                 ' adTypeText
+        .Charset = "UTF-8"
+        .Open
+        .WriteText mdText & vbLf
+        .SaveToFile filePath, 2   ' adSaveCreateOverWrite
+        .Close
+    End With
+
+    Exit Function
+
+ErrHandler:
+    MsgBox "Не удалось сохранить md-файл"
 End Function
 
 ' ============================================================
@@ -32,7 +56,7 @@ End Function
 ' ============================================================
 Public Function MappingsToDescribedDict(ByVal obj As Variant, _
                                         ByVal mappings As Object, _
-                                        Optional ByVal skipEmpty As Boolean = True) As Variant
+                                        ByVal skipEmpty As Boolean) As Variant
     Dim result As Object
     Dim key As Variant, item As Variant
     Dim converted As Variant
@@ -164,6 +188,18 @@ Private Function IsEmptyValue(ByVal v As Variant) As Boolean
     End If
 End Function
 
+' Вспомогательная рекурсия (нужна, чтобы не терять объекты при передаче)
+Private Function ConvertValue(ByVal value As Variant, _
+                              ByVal mappings As Object, _
+                              ByVal skipEmpty As Boolean) As Variant
+    If IsObject(value) Then
+        Set ConvertValue = MappingsToDescribedDict(value, mappings, skipEmpty)
+    Else
+        ConvertValue = MappingsToDescribedDict(value, mappings, skipEmpty)
+    End If
+End Function
+
+' Сборка объекта для маппинга
 Public Function GetMappings() As Object
     Dim d As Object
     Set d = CreateObject("Scripting.Dictionary")
@@ -177,14 +213,16 @@ Public Function GetMappings() As Object
     d("birthday") = "Дата рождения"
     d("birthplace") = "Место рождения"
     d("citizen") = "Гражданство"
-    d("hasAdditionalCitizenship") = "Дополнительное гражданство"
-    d("additionalCitizenship") = "Дополнительное гражданство"
+    d("hasAdditionalCitizenship") = "Имеется ли второе гражданство"
+    d("additionalCitizenship") = "Второе гражданство"
     d("maritalStatus") = "Семейное положение"
     d("regAddress") = "Адрес регистрации"
     d("validAddress") = "Адрес проживания"
     d("contactPhone") = "Телефон"
     d("email") = "Email"
+    d("hasInn") = "Имеется ли ИНН"
     d("inn") = "ИНН организации"
+    d("hasSnils") = "Имеется ли СНИЛС"
     d("snils") = "СНИЛС"
     d("passportSerial") = "Серия паспорта"
     d("passportNumber") = "Номер паспорта"
@@ -217,40 +255,4 @@ Public Function GetMappings() As Object
     d("reason") = "Причина изменения"
     d("activity") = "Вид организации"
     Set GetMappings = d
-End Function
-
-' ============================================================
-' Записывает текст в файл в кодировке UTF-8.
-' ============================================================
-Public Function SaveMarkdownToFile(ByVal mdText As String, _
-                                   ByVal filePath As String)
-    On Error GoTo ErrHandler
-
-    Dim stream As Object
-    Set stream = CreateObject("ADODB.Stream")
-
-    With stream
-        .Type = 2                 ' adTypeText
-        .Charset = "UTF-8"
-        .Open
-        .WriteText mdText & vbLf
-        .SaveToFile filePath, 2   ' adSaveCreateOverWrite
-        .Close
-    End With
-
-    Exit Function
-
-ErrHandler:
-    MsgBox "Не удалось сохранить файл"
-End Function
-
-' Вспомогательная рекурсия (нужна, чтобы не терять объекты при передаче)
-Private Function ConvertValue(ByVal value As Variant, _
-                              ByVal mappings As Object, _
-                              ByVal skipEmpty As Boolean) As Variant
-    If IsObject(value) Then
-        Set ConvertValue = MappingsToDescribedDict(value, mappings, skipEmpty)
-    Else
-        ConvertValue = MappingsToDescribedDict(value, mappings, skipEmpty)
-    End If
 End Function
