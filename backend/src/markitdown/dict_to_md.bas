@@ -1,9 +1,6 @@
 Option Explicit
 
-' ============================================================
-' Собирает Markdown из словаря данных,
-' подставляя русские названия полей из mappings.
-' ============================================================
+' Записывает Markdown из словаря данных, подставляя названия полей из mappings.
 Public Function DictToMarkdown(ByVal data As Object)
     
     Dim const mappings As Object
@@ -24,9 +21,7 @@ Public Function DictToMarkdown(ByVal data As Object)
     SaveMarkdownToFile Trim$(result) ThisWorkbook.Path & "\resume.md"
 End Function
 
-' ============================================================
 ' Записывает текст в файл в кодировке UTF-8.
-' ============================================================
 Public Function SaveMarkdownToFile(ByVal mdText As String, _
                                    ByVal filePath As String)
     On Error GoTo ErrHandler
@@ -135,9 +130,7 @@ Public Function MappingsToDescribedDict(ByVal obj As Variant, _
     MappingsToDescribedDict = obj
 End Function
 
-' ============================================================
 ' рекурсивный рендер.
-' ============================================================
 Private Sub RenderNode(ByVal node As Variant, ByVal currentLevel As Long, ByRef lines As Collection)
     Dim key As Variant, item As Variant
     Dim idx As Long
@@ -172,10 +165,7 @@ Private Sub RenderNode(ByVal node As Variant, ByVal currentLevel As Long, ByRef 
     End If
 End Sub
 
-' ============================================================
-' Проверка на "пустоту": Null, Empty, пустая строка, пустой
-' словарь, пустая коллекция.
-' ============================================================
+' Проверка на "пустоту": Null, Empty, пустая строка, словарь, коллекция.
 Private Function IsEmptyValue(ByVal v As Variant) As Boolean
     If IsNull(v) Or IsEmpty(v) Then
         IsEmptyValue = True
@@ -221,7 +211,7 @@ Public Function GetMappings() As Object
     d("contactPhone") = "Телефон"
     d("email") = "Email"
     d("hasInn") = "Имеется ли ИНН"
-    d("inn") = "ИНН организации"
+    d("inn") = "ИНН"
     d("hasSnils") = "Имеется ли СНИЛС"
     d("snils") = "СНИЛС"
     d("passportSerial") = "Серия паспорта"
@@ -253,6 +243,6 @@ Public Function GetMappings() As Object
     d("midNameBeforeChange") = "Предыдущее отчество"
     d("changed") = "Год изменения"
     d("reason") = "Причина изменения"
-    d("activity") = "Вид организации"
+    d("activity") = "Вид деятельности"
     Set GetMappings = d
 End Function
